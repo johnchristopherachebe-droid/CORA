@@ -43,6 +43,14 @@ footer{grid-column:1/-1;text-align:center;color:#8bbbd3;font-size:11px;letter-sp
 .screen-question{width:100%;background:#031426;border:1px solid #087bb1;border-radius:8px;color:#fff;padding:11px;outline:none}
 .screen-panel button:disabled{opacity:.45;cursor:not-allowed}
 
+
+.transcript-panel{margin-top:10px;border:1px solid var(--line);border-radius:10px;background:rgba(17,7,22,.42);overflow:hidden}
+.transcript-panel summary{cursor:pointer;list-style:none;padding:10px 12px;color:#f5b8e9;font-size:12px;letter-spacing:.5px}
+.transcript-panel summary::-webkit-details-marker{display:none}
+.transcript-panel summary:after{content:"＋";float:right;color:#ff8cdd}
+.transcript-panel[open] summary:after{content:"−"}
+.transcript-panel .chatlog{height:150px;padding:0 12px 10px}
+
 /* Reactive CORA core */
 .core-stage{position:relative;z-index:1;display:grid;place-items:center;width:100%;height:100%;min-height:300px}
 .core-orb{--core-glow:rgba(0,217,255,.5);position:relative;width:min(34vw,245px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 36% 30%,#b9f7ff 0,#30c8ff 7%,#0878bf 22%,#042d58 53%,#010b1b 75%);border:2px solid #65eaff;box-shadow:0 0 22px var(--core-glow),0 0 65px rgba(0,180,255,.22),inset 0 0 34px #62eaff66,inset -20px -24px 45px #000c;transition:filter .35s,box-shadow .35s,border-color .35s;animation:coreFloat 5s ease-in-out infinite}
@@ -211,7 +219,7 @@ header{background:linear-gradient(90deg,rgba(66,15,55,.94),rgba(22,9,24,.9));box
 <div class="shell">
 <header>
  <div><div class="brand">CORA</div><div class="sub">CONVERSATIONAL OPERATING & RESPONSIVE ASSISTANT</div></div>
- <div class="tagline">Always at your service.</div>
+ <div class="tagline">J.A.R.V.I.S. INTERFACE &nbsp;•&nbsp; INTELLIGENCE ONLINE</div>
  <div class="clock"><span id="time">--:--:--</span><small id="date">Loading date…</small></div>
 </header>
 <nav class="panel">
@@ -258,10 +266,10 @@ header{background:linear-gradient(90deg,rgba(66,15,55,.94),rgba(22,9,24,.9));box
   </div>
  </section>
  <section class="panel">
-  <h2>CORA Assistant</h2>
-  <div class="assistant"><div class="avatar">◉</div><div class="bubble"><strong id="greeting">Hello.</strong><br><span id="welcome">Talk to me about your day, explore an idea, or switch to Builder when you want to work on a project.</span></div></div>
-  <div class="chatlog" id="chatlog" aria-live="polite"><div class="chatline"><b>CORA:</b> Hello. I’m here and ready to talk, think things through, or help you build something.</div></div>
-  <form class="command" id="commandForm"><select id="conversationMode" aria-label="CORA conversation mode" title="Choose how CORA responds"><option value="auto">Auto</option><option value="companion">Companion</option><option value="builder">Builder</option></select><input id="commandInput" placeholder="Talk to me or ask me to build something…" autocomplete="off" aria-label="Talk to CORA or type a request"><button class="primary" type="submit">Send</button><button class="primary mic" type="button" id="micBtn" title="Toggle CORA voice session" aria-label="Toggle CORA voice session">🎙</button><button class="voice-toggle" type="button" id="voiceToggle" aria-pressed="false">🔇 Voice off</button><button class="action" type="button" id="stopSpeechBtn" title="Stop current speech">⏹ Stop speech</button><button class="wake-toggle" type="button" id="wakeToggle" aria-pressed="false">◎ Voice session: off</button></form><div class="voice-status" id="voiceStatus">Voice replies are off. Turn on the voice session and say “CORA” to begin. Then speak naturally without repeating the wake word. Say “go to sleep” or press the voice button to end the session. Computer actions still ask for confirmation.</div>
+  <h2>Voice &amp; Command Console</h2>
+  <div class="assistant"><div class="avatar">◉</div><div class="bubble"><strong id="greeting">Hello.</strong><br><span id="welcome">Talk naturally to CORA, or type a request when voice is inconvenient. Builder mode is available when you need to work on a project.</span></div></div>
+  <details class="transcript-panel"><summary>Conversation transcript · show text history</summary><div class="chatlog" id="chatlog" aria-live="polite"><div class="chatline"><b>CORA:</b> Hello. I’m here and ready to talk, think things through, or help you build something.</div></div></details>
+  <form class="command" id="commandForm"><select id="conversationMode" aria-label="CORA conversation mode" title="Choose how CORA responds"><option value="auto">Auto</option><option value="companion">Companion</option><option value="builder">Builder</option></select><input id="commandInput" placeholder="Speak or type a request…" autocomplete="off" aria-label="Talk to CORA or type a request"><button class="primary" type="submit" aria-label="Send typed request">Send</button><button class="primary mic" type="button" id="micBtn" title="Toggle CORA voice session" aria-label="Toggle CORA voice session">🎙</button><button class="voice-toggle" type="button" id="voiceToggle" aria-pressed="false">🔇 Voice off</button><button class="action" type="button" id="stopSpeechBtn" title="Stop current speech">⏹ Stop speech</button><button class="wake-toggle" type="button" id="wakeToggle" aria-pressed="false">◎ Voice session: off</button></form><div class="voice-status" id="voiceStatus">Voice replies are off. Turn on the voice session and say “CORA” to begin. Then speak naturally without repeating the wake word. Say “go to sleep” or press the voice button to end the session. Computer actions still ask for confirmation.</div>
   <details class="voice-settings" id="voiceSettings">
    <summary>◉ CORA VOICE STUDIO — British English / Deep &amp; Calm</summary>
    <div class="voice-settings-grid">
@@ -324,8 +332,11 @@ header{background:linear-gradient(90deg,rgba(66,15,55,.94),rgba(22,9,24,.9));box
   <section class="panel" id="memoryPanel">
    <h2>Long-term Memory</h2>
    <p class="muted">CORA only saves information when you explicitly ask it to remember. Review or delete saved items here.</p>
-   <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px">
-    <button class="action" id="refreshMemoriesBtn" type="button">↻ Refresh memories</button>
+   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px">
+    <input id="memorySearch" maxlength="300" placeholder="Search saved memories…" aria-label="Search saved memories" style="flex:1;min-width:160px;padding:9px;border-radius:8px;border:1px solid var(--line);background:#04182d;color:white">
+    <button class="action" id="searchMemoriesBtn" type="button">Search</button>
+    <button class="action" id="findMemoryDuplicatesBtn" type="button">Find similar memories</button>
+    <button class="action" id="refreshMemoriesBtn" type="button">↻ Refresh</button>
     <span class="muted" id="memoryCount">Loading saved memories…</span>
    </div>
    <div id="memoryList" class="muted">Loading saved memories…</div>
@@ -353,19 +364,23 @@ header{background:linear-gradient(90deg,rgba(66,15,55,.94),rgba(22,9,24,.9));box
 </main>
 <aside>
  <section class="panel">
-  <h2>Environment</h2><div class="weatherbig">☀ 28°C</div><div>Partly cloudy</div><div class="muted">Sample display — not live weather</div>
+  <h2>Runtime Environment</h2>
+  <div class="weatherbig" id="runtimeName">Checking runtime…</div>
+  <div id="runtimeVersion">Waiting for server information</div>
+  <div class="muted" id="runtimeScope">This panel reports the CORA server, not your phone or laptop.</div>
+  <div class="muted" id="readinessStatus" role="status" aria-live="polite">Checking deployment readiness…</div>
  </section>
  <section class="panel">
   <h2>System Monitor</h2>
   <div class="metric"><span>CPU</span><div class="bar"><i id="cpuBar" style="width:0%"></i></div><b id="cpuValue">—</b></div>
   <div class="metric"><span>Memory</span><div class="bar"><i id="memoryBar" style="width:0%"></i></div><b id="memoryValue">—</b></div>
   <div class="metric"><span>Storage</span><div class="bar"><i id="storageBar" style="width:0%"></i></div><b id="storageValue">—</b></div>
-  <div class="metric"><span>Dashboard</span><b class="green">● Online</b></div>
-  <div class="muted">Live readings from this Windows computer. Refreshes every 30 seconds while the dashboard is open.</div>
+  <div class="metric"><span>Dashboard</span><b class="green" id="dashboardStatus">Checking…</b></div>
+  <div class="muted" id="systemScope">Runtime readings are supplied by the CORA server. Refreshes every 30 seconds while the dashboard is open.</div>
  </section>
  <section class="panel">
   <h2>Today's Agenda</h2>
-  <div id="agenda"><div class="agenda-item"><span class="dot"></span><span>09:00 — Plan your day</span></div><div class="agenda-item"><span class="dot"></span><span>13:00 — Focus session</span></div></div>
+  <div id="agenda" aria-live="polite"><div class="muted">Loading saved tasks…</div></div>
   <button class="action" style="width:100%;margin-top:10px;text-align:center" id="addAgenda">＋ Add reminder</button>
  </section>
 </aside>
@@ -397,13 +412,14 @@ window.fetch = (input, init = {}) => {
 async function coraUnlockCheck() {
     const gate = document.getElementById("coraAuthGate");
     if (!gate) return;
-    if (coraAuthToken) {
-        try {
-            const response = await fetch(`${API_BASE}/health`);
-            if (response.ok) { gate.hidden = true; return; }
-        } catch (_) {}
-        sessionStorage.removeItem(CORA_AUTH_KEY); coraAuthToken = "";
-    }
+    try {
+        const response = await nativeFetch(`${API_BASE}/health`, {headers: coraAuthToken ? {Authorization: `Bearer ${coraAuthToken}`} : {}});
+        const health = await response.json().catch(() => ({}));
+        const authRequired = Boolean(health.auth_required || health.login_configured);
+        if (response.ok && !authRequired) { gate.hidden = true; return; }
+        if (response.ok && authRequired && coraAuthToken) { gate.hidden = true; return; }
+    } catch (_) {}
+    if (coraAuthToken) { sessionStorage.removeItem(CORA_AUTH_KEY); coraAuthToken = ""; }
     gate.hidden = false;
 }
 document.getElementById("coraAuthCard")?.addEventListener("submit", async event => {
@@ -449,9 +465,37 @@ async function refreshSystemMonitor(showToast = false) {
         setMetric("memoryBar", "memoryValue", data.memory_percent);
         setMetric("storageBar", "storageValue", data.disk_used_percent);
         updateHudSystem(data);
+        const runtimeName = document.getElementById("runtimeName");
+        const runtimeVersion = document.getElementById("runtimeVersion");
+        const runtimeScope = document.getElementById("runtimeScope");
+        const systemScope = document.getElementById("systemScope");
+        if (runtimeName) runtimeName.textContent = data.operating_system || "Runtime unavailable";
+        if (runtimeVersion) runtimeVersion.textContent = `Python ${data.python_version || "unknown"}`;
+        if (runtimeScope) runtimeScope.textContent = data.status_scope || "Runtime information supplied by CORA.";
+        if (systemScope) systemScope.textContent = data.status_scope || "Runtime readings supplied by CORA.";
         if (showToast) toast(`${data.operating_system} • ${data.disk_free_gb ?? "?"} GB free`);
     } catch (error) {
         if (showToast) toast(error.message);
+    }
+}
+
+async function refreshDeploymentStatus() {
+    const dashboard = document.getElementById("dashboardStatus");
+    const readiness = document.getElementById("readinessStatus");
+    try {
+        const [healthResponse, readyResponse, aiResponse] = await Promise.all([
+            fetch(`${API_BASE}/health`), fetch(`${API_BASE}/health/ready`), fetch(`${API_BASE}/ai/status`)
+        ]);
+        const health = await healthResponse.json().catch(() => ({}));
+        const ready = await readyResponse.json().catch(() => ({}));
+        const ai = await aiResponse.json().catch(() => ({}));
+        if (dashboard) dashboard.textContent = healthResponse.ok ? "● Online" : "● Error";
+        if (readiness) readiness.textContent = readyResponse.ok
+            ? `Deployment checks passed · ${ai.configured_count || 0} AI provider(s) configured`
+            : `Setup required · ${ready.blocker_count ?? "some"} readiness check(s) need attention`;
+    } catch (_) {
+        if (dashboard) dashboard.textContent = "● Unavailable";
+        if (readiness) readiness.textContent = "Could not verify deployment readiness.";
     }
 }
 
@@ -532,7 +576,7 @@ function setLiveWorkspace(stage = "ready", detail = "") {
     const states = {
         ready: ["CORA SYSTEM READY", "Ready for a conversation, research task or project.", 100],
         complete: ["TASK COMPLETE", detail || "I have finished this step.", 100],
-        error: ["ATTENTION REQUIRED", detail || "CORA could not complete this step.", 0],
+        error: ["ATTENTION REQUIRED", detail || "I couldn't complete this step.", 0],
         search: ["SEARCHING KNOWLEDGE SOURCES", detail || "Retrieving search results…", 58],
         research: ["RESEARCH IN PROGRESS", detail || "Gathering and synthesising information…", 62],
         document: ["ANALYSING DOCUMENT", detail || "Reading the selected document…", 54],
@@ -1019,7 +1063,8 @@ $("#stopSpeechBtn").addEventListener("click", () => {
 });
 
 function startAlwaysListener() {
-    if (!alwaysListeningEnabled || !SpeechRecognitionAPI ||
+    // Do not keep the microphone active while CORA is backgrounded or the screen is locked.
+    if (document.hidden || !alwaysListeningEnabled || !SpeechRecognitionAPI ||
         activeRecognition || restartingListener || processingVoiceRequest) {
         return;
     }
@@ -1100,7 +1145,7 @@ function startAlwaysListener() {
 
     recognition.onend = () => {
         if (activeRecognition === recognition) activeRecognition = null;
-        if (alwaysListeningEnabled && !processingVoiceRequest) {
+        if (alwaysListeningEnabled && !processingVoiceRequest && !document.hidden) {
             scheduleListenerRestart(900);
         }
     };
@@ -1135,6 +1180,22 @@ function restartAlwaysListener() {
     restartingListener = false;
     scheduleListenerRestart(700);
 }
+
+document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+        if (activeRecognition) {
+            try { activeRecognition.stop(); } catch (_) {}
+        }
+        if (alwaysListeningEnabled) {
+            $("#voiceStatus").textContent = "Voice listening is paused while CORA is in the background. Return to this screen to resume.";
+            setCoreState("idle");
+        }
+        return;
+    }
+    if (alwaysListeningEnabled && !processingVoiceRequest) {
+        startAlwaysListener();
+    }
+});
 
 function updateWakeButton() {
     const button = $("#wakeToggle");
@@ -1203,7 +1264,7 @@ async function respond(q, fromAlwaysListen = false) {
 
             if (commandData.confirmation_required && commandData.action) {
                 log("CORA", commandData.reply);
-                const approved = window.confirm(commandData.reply + "\n\nDo you approve this action, ?");
+                const approved = window.confirm(commandData.reply);
                 if (approved) {
                     log("CORA", "Authorization received. Carrying out the approved task…");
                     const executionResponse = await fetch(`${API_BASE}/execute`, {
@@ -1224,8 +1285,15 @@ async function respond(q, fromAlwaysListen = false) {
                         if (fromAlwaysListen) restartAlwaysListener();
                     });
                 } else {
-                    log("CORA", "Understood. I have not carried out that action.");
-                    speak("Understood. I have not carried out that action.", () => {
+                    const declinedResponse = await fetch(`${API_BASE}/command/declined`, {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ action: commandData.action })
+                    });
+                    const declinedData = await declinedResponse.json().catch(() => ({}));
+                    if (!declinedResponse.ok) throw new Error(declinedData.detail || "I could not record that the action was declined.");
+                    log("CORA", declinedData.reply);
+                    speak(declinedData.reply, () => {
                         if (fromAlwaysListen) restartAlwaysListener();
                     });
                 }
@@ -1355,21 +1423,31 @@ $("#wakeToggle").addEventListener("click", () => {
     }
 });
 
-function addReminder(note) {
-    const item = document.createElement("div");
-    item.className = "agenda-item";
-    const dot = document.createElement("span");
-    dot.className = "dot";
-    const txt = document.createElement("span");
-    txt.textContent = note;
-    item.append(dot, txt);
-    $("#agenda").append(item);
-    toast("Reminder added to this dashboard.");
+function renderAgenda(tasks) {
+    const host = document.getElementById("agenda");
+    if (!host) return;
+    host.replaceChildren();
+    const pending = (tasks || []).filter(task => !task.completed).slice(0, 6);
+    if (!pending.length) { host.textContent = "No upcoming tasks. Add a reminder to see it here."; return; }
+    pending.forEach(task => {
+        const item = document.createElement("div"); item.className = "agenda-item";
+        const dot = document.createElement("span"); dot.className = "dot";
+        const label = document.createElement("span");
+        const due = task.due_at ? new Date(task.due_at).toLocaleString() : "No due date";
+        label.textContent = `${task.title} · ${due}`;
+        item.append(dot, label); host.append(item);
+    });
 }
 
-$("#addAgenda").addEventListener("click", () => {
-    const note = prompt("Enter a reminder or agenda item:");
-    if (note && note.trim()) addReminder(note.trim());
+$("#addAgenda").addEventListener("click", async () => {
+    const note = prompt("What should I add to your saved tasks?");
+    if (!note || !note.trim()) return;
+    try {
+        const response = await fetch(`${API_BASE}/tasks`, {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({title:note.trim(), details:"", due_at:null})});
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.detail || "I could not save that reminder.");
+        toast("Reminder saved to your task list."); loadTasks();
+    } catch (error) { toast(error.message); }
 });
 
 document.querySelectorAll(".navbtn").forEach(button => {
@@ -1557,42 +1635,58 @@ $("#analyzeScreenBtn").addEventListener("click", async () => {
 // ---------------------------------------
 // USER-CONTROLLED LONG-TERM MEMORY MANAGER
 // ---------------------------------------
-async function loadMemories() {
+async function loadMemories(searchQuery = "") {
     const host = $("#memoryList");
     const count = $("#memoryCount");
     if (!host || !count) return;
     host.textContent = "Loading saved memories…";
     try {
-        const response = await fetch(`${API_BASE}/memories`);
+        const endpoint = searchQuery
+            ? `${API_BASE}/memories/search?q=${encodeURIComponent(searchQuery)}&limit=30`
+            : `${API_BASE}/memories`;
+        const response = await fetch(endpoint);
         const data = await response.json();
         if (!response.ok) throw new Error(data.detail || "Could not load memories.");
+        const memories = data.memories || [];
         host.replaceChildren();
-        count.textContent = `${data.total} saved item(s)`;
-        if (!data.memories.length) {
-            host.textContent = "No saved memories. Tell CORA: ‘Remember that …’";
+        count.textContent = `${data.total ?? memories.length} ${searchQuery ? "matching" : "saved"} item(s)`;
+        if (!memories.length) {
+            host.textContent = searchQuery ? "No matching memories were found." : "No saved memories. Tell CORA: ‘Remember that …’";
             return;
         }
-        data.memories.forEach(memory => {
+        memories.forEach(memory => {
             const row = document.createElement("div");
             row.className = "agenda-item";
             row.style.alignItems = "center";
             const content = document.createElement("span");
             content.style.flex = "1";
-            content.textContent = memory.content;
+            content.textContent = `[${memory.category || "general"}] ${memory.content}`;
+            const edit = document.createElement("button");
+            edit.className = "action"; edit.type = "button"; edit.textContent = "Edit";
+            edit.addEventListener("click", async () => {
+                const revised = prompt("Edit this saved memory:", memory.content);
+                if (revised === null || !revised.trim()) return;
+                const category = prompt("Category (project, preference, decision, person, fact, general):", memory.category || "general");
+                if (category === null) return;
+                try {
+                    const result = await fetch(`${API_BASE}/memories/${memory.id}`, {method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify({content:revised.trim(), category:category.trim()})});
+                    const body = await result.json().catch(() => ({}));
+                    if (!result.ok) throw new Error(body.detail || "Could not update memory.");
+                    loadMemories(searchQuery);
+                } catch (error) { toast(error.message); }
+            });
             const remove = document.createElement("button");
-            remove.className = "action";
-            remove.type = "button";
-            remove.textContent = "Delete";
+            remove.className = "action"; remove.type = "button"; remove.textContent = "Delete";
             remove.addEventListener("click", async () => {
                 if (!confirm("Delete this saved memory?")) return;
                 try {
                     const result = await fetch(`${API_BASE}/memories/${memory.id}`, {method:"DELETE"});
                     const body = await result.json().catch(() => ({}));
                     if (!result.ok) throw new Error(body.detail || "Could not delete memory.");
-                    loadMemories();
+                    loadMemories(searchQuery);
                 } catch (error) { toast(error.message); }
             });
-            row.append(content, remove);
+            row.append(content, edit, remove);
             host.append(row);
         });
     } catch (error) {
@@ -1601,7 +1695,29 @@ async function loadMemories() {
     }
 }
 
-$("#refreshMemoriesBtn").addEventListener("click", loadMemories);
+$("#refreshMemoriesBtn").addEventListener("click", () => { $("#memorySearch").value = ""; loadMemories(); });
+$("#searchMemoriesBtn").addEventListener("click", () => loadMemories($("#memorySearch").value.trim()));
+$("#findMemoryDuplicatesBtn").addEventListener("click", async () => {
+    const host = document.getElementById("memoryDuplicates");
+    host.textContent = "Checking for near-duplicate memories…";
+    try {
+        const response = await fetch(`${API_BASE}/memories/duplicates?limit=30`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.detail || "Could not check memory similarities.");
+        host.replaceChildren();
+        if (!data.matches.length) { host.textContent = "No likely near-duplicates found."; return; }
+        data.matches.forEach(pair => {
+            const item = document.createElement("div"); item.className = "agenda-item";
+            const text = document.createElement("span"); text.style.flex = "1";
+            text.textContent = `${pair.similarity} similarity · #${pair.left.id}: ${pair.left.content}  ↔  #${pair.right.id}: ${pair.right.content}`;
+            item.append(text); host.append(item);
+        });
+        const note = document.createElement("div"); note.className = "muted";
+        note.textContent = "These are suggestions only. I never merge or delete memories automatically.";
+        host.append(note);
+    } catch (error) { host.textContent = error.message; }
+});
+$("#memorySearch").addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); loadMemories(event.currentTarget.value.trim()); } });
 
 // ---------------------------------------
 // PERSISTENT TASKS, HISTORY, WEB AND FILE INTELLIGENCE
@@ -1613,6 +1729,7 @@ async function loadTasks() {
         const data = await response.json();
         if (!response.ok) throw new Error(data.detail || "Could not load tasks.");
         host.replaceChildren();
+        renderAgenda(data.tasks || []);
         if (!data.tasks.length) { host.textContent = "No saved tasks yet."; return; }
         data.tasks.forEach(task => {
             const row = document.createElement("div");
@@ -1646,7 +1763,11 @@ async function loadTasks() {
             });
             row.append(remove); host.append(row);
         });
-    } catch (error) { host.textContent = error.message + " Ensure the backend is running."; }
+    } catch (error) {
+        host.textContent = error.message + " Ensure the backend is running.";
+        const agenda = document.getElementById("agenda");
+        if (agenda) agenda.textContent = "Saved tasks are unavailable.";
+    }
 }
 
 $("#addTaskBtn").addEventListener("click", async () => {
@@ -1739,7 +1860,7 @@ async function runUnifiedSearch(rawQuery) {
     $("#researchLiveStatus").textContent = "Searching web pages, news and videos simultaneously…";
     host.textContent = `Searching for “${query}” across web pages, news and video…`;
     setLiveWorkspace("research", `Searching web, news and video together for: ${query}`);
-    clearSources("CORA is collecting web pages and video results simultaneously.");
+    clearSources("I'm collecting web pages and video results simultaneously.");
     try {
         const response = await fetch(`${API_BASE}/web/unified-search?q=${encodeURIComponent(query)}`);
         const data = await response.json();
@@ -1788,7 +1909,7 @@ async function loadConversationHistory() {
         if (!response.ok) return;
         const host = $("#chatlog"); host.replaceChildren();
         if (!data.messages.length) {
-            log("CORA", "Good day. I am standing by.");
+            host.replaceChildren();
             return;
         }
         data.messages.forEach(message => log(message.role === "user" ? "YOU" : "CORA", message.content));
@@ -1825,7 +1946,9 @@ loadTasks();
 loadConversationHistory();
 loadMemories();
 refreshSystemMonitor();
+refreshDeploymentStatus();
 setInterval(() => refreshSystemMonitor(), 30000);
+setInterval(refreshDeploymentStatus, 60000);
 
 // Wake phrase gate: the listener stays user-enabled, but only sends a request
 // after hearing the configured phrase. A direct microphone button remains opt-in.
@@ -1837,6 +1960,213 @@ window.addEventListener("pagehide", stopScreenShare);
 <!-- ===================================================================
  CORA CANVAS + FISH AUDIO + REACTIVE ANIMATIONS
  Paste this whole block in public/index.html directly ABOVE the final <script>if("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(()=>{});</script>
+
+<style id="jarvis-interface-redesign">
+/* JARVIS-inspired command-centre skin. Presentation only: existing CORA IDs,
+   controls, API calls and event handlers remain unchanged. */
+:root{
+ --cyan:#63eaff;--blue:#238bff;--green:#65f7c2;--amber:#ffc66d;
+ --bg:#030912;--panel:rgba(5,17,31,.88);--line:rgba(76,190,235,.30);
+ --muted:#8caec3;--ice:#e7f8ff;
+}
+html{background:#020711;scroll-behavior:smooth}
+body{
+ color:var(--ice);
+ background:
+  radial-gradient(ellipse at 50% 18%,rgba(12,74,112,.27),transparent 42%),
+  radial-gradient(ellipse at 50% 100%,rgba(0,112,166,.12),transparent 45%),
+  linear-gradient(145deg,#020711 0%,#061322 48%,#020711 100%);
+ font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;
+ letter-spacing:.01em;
+}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.18;
+ background-image:linear-gradient(rgba(75,192,230,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(75,192,230,.07) 1px,transparent 1px);
+ background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 88%)}
+.shell{max-width:1720px;padding:18px 22px 14px;gap:14px;grid-template-columns:218px minmax(430px,1fr) 286px;grid-template-rows:78px minmax(610px,1fr) 205px}
+header{
+ position:relative;overflow:hidden;min-width:0;grid-column:1/-1;
+ border:1px solid rgba(89,203,244,.38);border-radius:8px;clip-path:none;
+ padding:12px 22px;background:linear-gradient(105deg,rgba(6,26,45,.97),rgba(3,12,24,.96) 62%,rgba(7,30,48,.94));
+ box-shadow:0 8px 32px #0008,inset 0 1px #b4efff16,0 0 24px #008dce18;
+}
+header:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--cyan),var(--blue));box-shadow:0 0 16px var(--cyan)}
+header:after{content:"";position:absolute;right:18%;top:-75px;width:280px;height:160px;border:1px solid #53c9ed22;border-radius:50%;transform:rotate(-18deg);box-shadow:0 0 0 18px #53c9ed08,0 0 0 38px #53c9ed05;pointer-events:none}
+.brand{font-size:25px;line-height:1.05;font-weight:800;letter-spacing:5px;color:#e9fbff;text-shadow:0 0 18px #4bdcff88}
+.sub{font-size:9px;letter-spacing:2px;color:#72b6d1;margin-top:5px}
+.tagline{color:#8ec9df;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+.clock{color:var(--cyan);font-size:19px;font-variant-numeric:tabular-nums;letter-spacing:2px;text-align:right}
+.clock small{display:block;color:#7199ad;font-size:9px;letter-spacing:1.5px;margin-top:1px}
+.panel{
+ background:linear-gradient(145deg,rgba(8,25,42,.94),rgba(3,13,25,.93));
+ border:1px solid rgba(82,176,214,.25);border-radius:8px;
+ box-shadow:inset 0 1px #c3f3ff0a,0 8px 24px #0005,0 0 18px #0088bd0b;
+ backdrop-filter:blur(14px);padding:15px;
+}
+.panel:after{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:linear-gradient(90deg,transparent,#8beaff55,transparent);pointer-events:none}
+.panel h2{font-size:11px;letter-spacing:2px;font-weight:700;color:#9edcf0;text-transform:uppercase;margin:0 0 14px}
+nav{gap:6px;padding:14px 11px}
+nav.panel h2{padding:2px 8px 10px;border-bottom:1px solid #69d4f01c}
+.navbtn,.quickbtn,.action{
+ color:#a8c9d9;background:linear-gradient(100deg,rgba(13,48,70,.45),rgba(5,22,38,.45));
+ border:1px solid transparent;border-radius:5px;padding:11px 10px;font-size:12px;
+ transition:background .2s,border-color .2s,transform .2s,color .2s,box-shadow .2s
+}
+.navbtn span{width:28px;color:#54cce9;font-size:17px;text-align:center}
+.navbtn:hover,.navbtn.active,.quickbtn:hover,.action:hover{
+ color:#f0fcff;border-color:#4ac9ed66;background:linear-gradient(100deg,#0b4260aa,#09253aaa);
+ box-shadow:inset 2px 0 var(--cyan),0 0 18px #00bce51b;transform:translateX(2px)
+}
+.navbtn.active{color:#eaffff;background:linear-gradient(100deg,#0c5674aa,#09273eaa);border-color:#49c9e944}
+.navfoot{font-size:9px;line-height:1.7;letter-spacing:.7px;color:#5d8399;border-top:1px solid #64cbe51c;padding:12px 8px 0}
+.center{gap:14px;min-width:0}
+.globe-wrap{
+ min-height:610px;background:
+ radial-gradient(ellipse at 50% 48%,rgba(0,95,145,.19),transparent 47%),
+ linear-gradient(180deg,rgba(3,15,28,.92),rgba(2,9,19,.98));
+ border-color:#348fb044;box-shadow:inset 0 0 80px #007eaa12,0 12px 30px #0006;
+}
+.globe-wrap:before{content:"CORA  /  HOLOGRAPHIC INTERFACE";position:absolute;top:17px;left:20px;z-index:5;color:#70cde5;font-size:9px;letter-spacing:2.3px}
+.globe-wrap:after{content:"SECURE SESSION  •  LIVE CORE";position:absolute;top:17px;right:20px;z-index:5;color:#5d91a9;font-size:8px;letter-spacing:1.4px}
+.core-stage{min-height:570px}
+.scan{width:min(62vw,580px);height:min(62vw,580px);border-color:#45b9dc22}
+.scan:before,.scan:after{background:#5deaff;box-shadow:0 0 14px #3bdcff}
+.orbit{width:min(58vw,520px);height:128px;border:1px solid #55dff055;box-shadow:0 0 22px #00bfe51c,inset 0 0 20px #00bfe511}
+.core-orb{
+ width:min(22vw,190px);
+ background:radial-gradient(circle at 38% 32%,#eaffff 0,#8cf3ff 4%,#20b9e8 12%,#08618f 28%,#06243d 55%,#020a14 77%);
+ border:1px solid #a2f6ff;box-shadow:0 0 26px #00c8ff88,0 0 90px #007dbb55,inset 0 0 38px #9bf6ff66,inset -18px -20px 42px #000e;
+ animation:coreFloat 5s ease-in-out infinite,jarvisPulse 4s ease-in-out infinite
+}
+.core-orb:before{inset:-18px;border:1px solid #66eaff99;box-shadow:0 0 24px #00cfff44;transform:rotateX(68deg) rotateZ(-22deg)}
+.core-orb:after{inset:-34px;border:1px dashed #4abde977;transform:rotateX(68deg) rotateZ(35deg)}
+.core-eye{inset:15%;border-color:#b4f8ff88;box-shadow:inset 0 0 26px #2bd8ff55,0 0 28px #1bcfff55}
+.core-eye:before{background:radial-gradient(circle,#fff 0,#d5ffff 12%,#38dfff 34%,#006da7 68%,transparent 72%);box-shadow:0 0 20px #8ff6ff,0 0 52px #00bfff;animation:coreIris 2.8s ease-in-out infinite}
+.core-wordmark{bottom:23%;font-size:9px;letter-spacing:5px;color:#e5fcff;text-shadow:0 0 12px #00cfff}
+.core-state{top:calc(50% + 132px);color:#8feaff;font-size:9px;letter-spacing:3.5px}
+.core-bars{bottom:48px}
+.core-bars i{background:#79edff;box-shadow:0 0 8px #00cfff}
+@keyframes jarvisPulse{50%{box-shadow:0 0 38px #00d5ff,0 0 105px #0089c877,inset 0 0 45px #9bf6ff77,inset -18px -20px 42px #000e}}
+#coreStage[data-state="listening"] .core-orb{--core-glow:rgba(77,255,190,.9);border-color:#75ffd0}
+#coreStage[data-state="listening"] .core-orb:before{border-color:#65ffc5}
+#coreStage[data-state="thinking"] .core-orb{--core-glow:rgba(34,163,255,.95)}
+#coreStage[data-state="speaking"] .core-orb{border-color:#e4ffff;--core-glow:rgba(0,218,255,1)}
+.core-state{font-variant:small-caps}
+.hud-window{
+ width:clamp(155px,24%,250px);min-height:94px;padding:11px 13px;
+ border:1px solid rgba(87,201,233,.48);border-radius:5px;
+ background:linear-gradient(135deg,rgba(5,28,46,.91),rgba(2,12,23,.88));
+ box-shadow:0 8px 22px #0006,0 0 20px #00bce51b,inset 0 0 18px #4cd8ff09;
+ color:#e7faff;backdrop-filter:blur(12px)
+}
+.hud-window:before{inset:4px;border:1px solid #8beaff12}
+.hud-cap{font-size:8px;letter-spacing:1.6px;color:#76d8ee;margin-bottom:9px}
+.hud-cap i{background:#5ceaff;box-shadow:0 0 9px #00d9ff}
+.hud-cap span{color:#65f7c2}
+.hud-window strong{font-size:9px;letter-spacing:1px;color:#f1fcff}
+.hud-window p{font-size:9px;line-height:1.55;color:#91b6c9}
+.hud-left{left:2.5%;top:16%}.hud-right{right:2.5%;top:16%}
+.hud-bottom-left{left:8%;bottom:12%;width:190px;min-height:68px}
+.hud-line{background:#10334a}.hud-line i{background:#5deaff;box-shadow:0 0 10px #00cfff}
+.hud-bars i{background:linear-gradient(#9ff7ff,#1689c7)}
+#hudSourceContent{color:#a5c7d8;font-size:9px}
+#hudSourceContent a{color:#79e4f5;border-color:#1a5067}
+.hud-code{right:8%;bottom:11%;width:190px;min-height:75px}
+.hud-system{left:50%;top:5%;width:180px;min-height:64px;transform:translateX(-50%)}
+#hudCodeText{font-size:8px;color:#8bd9ef;white-space:pre-wrap;max-height:48px;overflow:hidden}
+#hudSystemText{font-size:9px;color:#9dc9d9;line-height:1.5}
+.core-stage[data-state="idle"] .hud-window{opacity:.72;filter:none}
+.core-stage[data-state="thinking"] .hud-window,.core-stage[data-state="listening"] .hud-window,.core-stage[data-state="speaking"] .hud-window{opacity:1}
+.live-workspace{gap:12px}
+.live-console,.source-board{border:1px solid #28647f;background:linear-gradient(145deg,rgba(5,27,44,.96),rgba(2,12,23,.96));border-radius:6px;box-shadow:inset 0 0 28px #00a5d30b}
+.live-console:before{background:linear-gradient(transparent 49%,rgba(0,210,255,.045) 50%,transparent 51%)}
+.live-node{border:1px solid #328ca8;border-radius:5px;background:#08283d;color:#9cf3ff}
+.live-node.active{background:#07516c;box-shadow:0 0 22px #00d9ff77}
+.live-link{background:linear-gradient(90deg,#12516d,#4beaff,#12516d)}
+.live-meter{background:#12354a}.live-meter i{background:linear-gradient(90deg,#168bff,#00e5ff,#65f7c2)}
+.source-board h3{color:#8cdaed}
+.source-card{border-color:#1c5068;background:#061d30;color:#d9f8ff}
+.source-card strong{color:#75e2f6}.source-card:hover{border-color:#5ceaff;box-shadow:0 0 15px #00cfff20}
+.command input,.screen-question,#documentQuestion{
+ background:rgba(2,12,23,.95)!important;border:1px solid #286b89!important;border-radius:5px!important;color:#edfbff!important
+}
+.command input:focus,.screen-question:focus,#documentQuestion:focus{outline:1px solid #55dfff;box-shadow:0 0 0 3px #00cfff18}
+.command button,.primary{background:linear-gradient(110deg,#0d83b6,#42d9ed);border:1px solid #7beeff66;border-radius:5px;color:#02131d;box-shadow:0 0 16px #00bde522}
+.voice-toggle,.wake-toggle{background:#08243a;border:1px solid #286b89;border-radius:5px;color:#9feeff}
+.voice-toggle.active,.wake-toggle.active{border-color:#65f7c2;color:#65f7c2;box-shadow:0 0 12px #36f5a033}
+aside{gap:14px}
+.metric{color:#b7d1df}.bar{background:#102f43}.bar i{background:linear-gradient(90deg,#147db5,#5ceaff)}
+.weatherbig{color:#c9f7ff}.green{color:#65f7c2}
+.agenda-item{border-color:#174258;color:#b8d3e0}
+.quickgrid{gap:7px}
+.quickbtn{border:1px solid #1b4b64;text-align:center;background:linear-gradient(145deg,#09283c,#061728)}
+.quickbtn em{color:#70e4f8}
+footer{font-size:8px;letter-spacing:3px;color:#537f95;border-top:1px solid #58c9e51c;padding-top:12px}
+.toast{background:#062238;border:1px solid #58dff2;color:#e9fcff;box-shadow:0 0 24px #00bfff44}
+#coraAuthCard{background:linear-gradient(145deg,#09253a,#030b15);border:1px solid #4abbd8;box-shadow:0 0 55px #00bde533}
+#coraAuthCard h1{color:#baf7ff;text-shadow:0 0 18px #00bfff}
+#coraAuthCard input{background:#020c16;color:#effcff;border:1px solid #286b89}
+.transcript-panel{background:rgba(3,17,29,.82);border-color:#285e76}
+.transcript-panel summary{color:#8de7f6}.transcript-panel summary:after{color:#6ceaff}
+#canvasLayer{background:radial-gradient(ellipse at 50% 28%,rgba(7,38,58,.98),rgba(2,8,17,.99) 78%)}
+.cv-title{color:#8deeff;text-shadow:0 0 10px #00cfff}
+.cv-close{border-color:#50cce988;background:#062238;color:#d7fbff}
+.cv-close:hover{background:#0b5570}
+.cv-panel{border-color:#4297b477;background:linear-gradient(135deg,rgba(7,32,50,.96),rgba(2,12,23,.94));box-shadow:0 0 18px #00a8d322}
+.cv-panel:before{border-color:#8beaff18}
+.cv-panel:after{background:linear-gradient(transparent,rgba(95,230,255,.25),transparent)}
+.cv-stat .v{color:#eaffff;text-shadow:0 0 14px #00cfff}
+.cv-text h3,.cv-chart h3{color:#8deeff}
+.research-empty{border-color:#285e76}
+.research-video a{color:#9ceeff}
+#webSearchBtn,#webResearchBtn{display:none!important}
+@media(max-width:1100px){
+ .shell{grid-template-columns:185px minmax(0,1fr);grid-template-rows:76px auto auto auto}
+ aside{grid-column:2;grid-row:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .center{grid-column:2;grid-row:2}.bottom{grid-column:2;grid-row:4}
+ nav{grid-column:1;grid-row:2/5}
+ .globe-wrap{min-height:580px}.core-stage{min-height:540px}
+}
+@media(max-width:760px){
+ .shell{display:flex;flex-direction:column;padding:10px;gap:10px}
+ header{min-height:70px;padding:10px 13px}.brand{font-size:21px;letter-spacing:4px}.sub{font-size:7px;letter-spacing:1px}
+ .tagline{display:none}.clock{font-size:15px}
+ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ nav.panel h2{grid-column:1/-1;margin-bottom:4px}
+ .navbtn{font-size:11px;padding:9px 7px}.navfoot{display:none}
+ .center{min-height:0}.globe-wrap{min-height:500px;padding:10px}
+ .core-stage{min-height:475px}
+ .core-orb{width:150px}
+ .scan{width:300px;height:300px}.orbit{width:285px;height:76px}
+ .core-state{top:calc(50% + 102px);font-size:8px}
+ .hud-window{width:clamp(125px,39%,165px);padding:8px;min-height:76px}
+ .hud-cap{font-size:7px;letter-spacing:1px;margin-bottom:6px}
+ .hud-window strong{font-size:8px}.hud-window p{font-size:8px}
+ .hud-left{left:1%;top:12%}.hud-right{right:1%;top:12%}
+ .hud-system{top:1%;width:145px;min-height:55px}
+ .hud-bottom-left{left:1%;bottom:8%;width:145px;min-height:60px}
+ .hud-code{right:1%;bottom:8%;width:145px;min-height:60px}
+ .hud-bars{display:none}
+ .live-workspace{grid-template-columns:1fr}
+ .live-console{min-height:155px}.source-board{max-height:180px}
+ aside{display:flex;gap:10px}
+ .bottom{display:flex;flex-direction:column}
+ .quickgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .quickbtn{font-size:10px;padding:10px 3px}.quickbtn em{font-size:19px}
+ footer{letter-spacing:1.5px}
+ .command{gap:6px}.command input{flex-basis:100%}
+}
+@media(max-width:390px){
+ .globe-wrap{min-height:450px}.core-stage{min-height:425px}.core-orb{width:128px}
+ .hud-window{width:124px;padding:7px}.hud-system{width:132px}
+ .hud-bottom-left,.hud-code{width:124px}
+ .core-state{top:calc(50% + 88px)}
+ .quickgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
 </body></html>
  (after the existing </script>). Nothing else in the file needs to change.
  If anything fails, CORA falls back to exactly how it worked before.
@@ -2244,4 +2574,211 @@ window.addEventListener("pagehide", stopScreenShare);
 })();
 </script>
 <script>if("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(()=>{});</script>
+
+<style id="jarvis-interface-redesign">
+/* JARVIS-inspired command-centre skin. Presentation only: existing CORA IDs,
+   controls, API calls and event handlers remain unchanged. */
+:root{
+ --cyan:#63eaff;--blue:#238bff;--green:#65f7c2;--amber:#ffc66d;
+ --bg:#030912;--panel:rgba(5,17,31,.88);--line:rgba(76,190,235,.30);
+ --muted:#8caec3;--ice:#e7f8ff;
+}
+html{background:#020711;scroll-behavior:smooth}
+body{
+ color:var(--ice);
+ background:
+  radial-gradient(ellipse at 50% 18%,rgba(12,74,112,.27),transparent 42%),
+  radial-gradient(ellipse at 50% 100%,rgba(0,112,166,.12),transparent 45%),
+  linear-gradient(145deg,#020711 0%,#061322 48%,#020711 100%);
+ font-family:Inter,"Segoe UI",Roboto,Arial,sans-serif;
+ letter-spacing:.01em;
+}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;z-index:-1;opacity:.18;
+ background-image:linear-gradient(rgba(75,192,230,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(75,192,230,.07) 1px,transparent 1px);
+ background-size:48px 48px;mask-image:linear-gradient(to bottom,black,transparent 88%)}
+.shell{max-width:1720px;padding:18px 22px 14px;gap:14px;grid-template-columns:218px minmax(430px,1fr) 286px;grid-template-rows:78px minmax(610px,1fr) 205px}
+header{
+ position:relative;overflow:hidden;min-width:0;grid-column:1/-1;
+ border:1px solid rgba(89,203,244,.38);border-radius:8px;clip-path:none;
+ padding:12px 22px;background:linear-gradient(105deg,rgba(6,26,45,.97),rgba(3,12,24,.96) 62%,rgba(7,30,48,.94));
+ box-shadow:0 8px 32px #0008,inset 0 1px #b4efff16,0 0 24px #008dce18;
+}
+header:before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--cyan),var(--blue));box-shadow:0 0 16px var(--cyan)}
+header:after{content:"";position:absolute;right:18%;top:-75px;width:280px;height:160px;border:1px solid #53c9ed22;border-radius:50%;transform:rotate(-18deg);box-shadow:0 0 0 18px #53c9ed08,0 0 0 38px #53c9ed05;pointer-events:none}
+.brand{font-size:25px;line-height:1.05;font-weight:800;letter-spacing:5px;color:#e9fbff;text-shadow:0 0 18px #4bdcff88}
+.sub{font-size:9px;letter-spacing:2px;color:#72b6d1;margin-top:5px}
+.tagline{color:#8ec9df;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+.clock{color:var(--cyan);font-size:19px;font-variant-numeric:tabular-nums;letter-spacing:2px;text-align:right}
+.clock small{display:block;color:#7199ad;font-size:9px;letter-spacing:1.5px;margin-top:1px}
+.panel{
+ background:linear-gradient(145deg,rgba(8,25,42,.94),rgba(3,13,25,.93));
+ border:1px solid rgba(82,176,214,.25);border-radius:8px;
+ box-shadow:inset 0 1px #c3f3ff0a,0 8px 24px #0005,0 0 18px #0088bd0b;
+ backdrop-filter:blur(14px);padding:15px;
+}
+.panel:after{content:"";position:absolute;left:14px;right:14px;top:0;height:1px;background:linear-gradient(90deg,transparent,#8beaff55,transparent);pointer-events:none}
+.panel h2{font-size:11px;letter-spacing:2px;font-weight:700;color:#9edcf0;text-transform:uppercase;margin:0 0 14px}
+nav{gap:6px;padding:14px 11px}
+nav.panel h2{padding:2px 8px 10px;border-bottom:1px solid #69d4f01c}
+.navbtn,.quickbtn,.action{
+ color:#a8c9d9;background:linear-gradient(100deg,rgba(13,48,70,.45),rgba(5,22,38,.45));
+ border:1px solid transparent;border-radius:5px;padding:11px 10px;font-size:12px;
+ transition:background .2s,border-color .2s,transform .2s,color .2s,box-shadow .2s
+}
+.navbtn span{width:28px;color:#54cce9;font-size:17px;text-align:center}
+.navbtn:hover,.navbtn.active,.quickbtn:hover,.action:hover{
+ color:#f0fcff;border-color:#4ac9ed66;background:linear-gradient(100deg,#0b4260aa,#09253aaa);
+ box-shadow:inset 2px 0 var(--cyan),0 0 18px #00bce51b;transform:translateX(2px)
+}
+.navbtn.active{color:#eaffff;background:linear-gradient(100deg,#0c5674aa,#09273eaa);border-color:#49c9e944}
+.navfoot{font-size:9px;line-height:1.7;letter-spacing:.7px;color:#5d8399;border-top:1px solid #64cbe51c;padding:12px 8px 0}
+.center{gap:14px;min-width:0}
+.globe-wrap{
+ min-height:610px;background:
+ radial-gradient(ellipse at 50% 48%,rgba(0,95,145,.19),transparent 47%),
+ linear-gradient(180deg,rgba(3,15,28,.92),rgba(2,9,19,.98));
+ border-color:#348fb044;box-shadow:inset 0 0 80px #007eaa12,0 12px 30px #0006;
+}
+.globe-wrap:before{content:"CORA  /  HOLOGRAPHIC INTERFACE";position:absolute;top:17px;left:20px;z-index:5;color:#70cde5;font-size:9px;letter-spacing:2.3px}
+.globe-wrap:after{content:"SECURE SESSION  •  LIVE CORE";position:absolute;top:17px;right:20px;z-index:5;color:#5d91a9;font-size:8px;letter-spacing:1.4px}
+.core-stage{min-height:570px}
+.scan{width:min(62vw,580px);height:min(62vw,580px);border-color:#45b9dc22}
+.scan:before,.scan:after{background:#5deaff;box-shadow:0 0 14px #3bdcff}
+.orbit{width:min(58vw,520px);height:128px;border:1px solid #55dff055;box-shadow:0 0 22px #00bfe51c,inset 0 0 20px #00bfe511}
+.core-orb{
+ width:min(22vw,190px);
+ background:radial-gradient(circle at 38% 32%,#eaffff 0,#8cf3ff 4%,#20b9e8 12%,#08618f 28%,#06243d 55%,#020a14 77%);
+ border:1px solid #a2f6ff;box-shadow:0 0 26px #00c8ff88,0 0 90px #007dbb55,inset 0 0 38px #9bf6ff66,inset -18px -20px 42px #000e;
+ animation:coreFloat 5s ease-in-out infinite,jarvisPulse 4s ease-in-out infinite
+}
+.core-orb:before{inset:-18px;border:1px solid #66eaff99;box-shadow:0 0 24px #00cfff44;transform:rotateX(68deg) rotateZ(-22deg)}
+.core-orb:after{inset:-34px;border:1px dashed #4abde977;transform:rotateX(68deg) rotateZ(35deg)}
+.core-eye{inset:15%;border-color:#b4f8ff88;box-shadow:inset 0 0 26px #2bd8ff55,0 0 28px #1bcfff55}
+.core-eye:before{background:radial-gradient(circle,#fff 0,#d5ffff 12%,#38dfff 34%,#006da7 68%,transparent 72%);box-shadow:0 0 20px #8ff6ff,0 0 52px #00bfff;animation:coreIris 2.8s ease-in-out infinite}
+.core-wordmark{bottom:23%;font-size:9px;letter-spacing:5px;color:#e5fcff;text-shadow:0 0 12px #00cfff}
+.core-state{top:calc(50% + 132px);color:#8feaff;font-size:9px;letter-spacing:3.5px}
+.core-bars{bottom:48px}
+.core-bars i{background:#79edff;box-shadow:0 0 8px #00cfff}
+@keyframes jarvisPulse{50%{box-shadow:0 0 38px #00d5ff,0 0 105px #0089c877,inset 0 0 45px #9bf6ff77,inset -18px -20px 42px #000e}}
+#coreStage[data-state="listening"] .core-orb{--core-glow:rgba(77,255,190,.9);border-color:#75ffd0}
+#coreStage[data-state="listening"] .core-orb:before{border-color:#65ffc5}
+#coreStage[data-state="thinking"] .core-orb{--core-glow:rgba(34,163,255,.95)}
+#coreStage[data-state="speaking"] .core-orb{border-color:#e4ffff;--core-glow:rgba(0,218,255,1)}
+.core-state{font-variant:small-caps}
+.hud-window{
+ width:clamp(155px,24%,250px);min-height:94px;padding:11px 13px;
+ border:1px solid rgba(87,201,233,.48);border-radius:5px;
+ background:linear-gradient(135deg,rgba(5,28,46,.91),rgba(2,12,23,.88));
+ box-shadow:0 8px 22px #0006,0 0 20px #00bce51b,inset 0 0 18px #4cd8ff09;
+ color:#e7faff;backdrop-filter:blur(12px)
+}
+.hud-window:before{inset:4px;border:1px solid #8beaff12}
+.hud-cap{font-size:8px;letter-spacing:1.6px;color:#76d8ee;margin-bottom:9px}
+.hud-cap i{background:#5ceaff;box-shadow:0 0 9px #00d9ff}
+.hud-cap span{color:#65f7c2}
+.hud-window strong{font-size:9px;letter-spacing:1px;color:#f1fcff}
+.hud-window p{font-size:9px;line-height:1.55;color:#91b6c9}
+.hud-left{left:2.5%;top:16%}.hud-right{right:2.5%;top:16%}
+.hud-bottom-left{left:8%;bottom:12%;width:190px;min-height:68px}
+.hud-line{background:#10334a}.hud-line i{background:#5deaff;box-shadow:0 0 10px #00cfff}
+.hud-bars i{background:linear-gradient(#9ff7ff,#1689c7)}
+#hudSourceContent{color:#a5c7d8;font-size:9px}
+#hudSourceContent a{color:#79e4f5;border-color:#1a5067}
+.hud-code{right:8%;bottom:11%;width:190px;min-height:75px}
+.hud-system{left:50%;top:5%;width:180px;min-height:64px;transform:translateX(-50%)}
+#hudCodeText{font-size:8px;color:#8bd9ef;white-space:pre-wrap;max-height:48px;overflow:hidden}
+#hudSystemText{font-size:9px;color:#9dc9d9;line-height:1.5}
+.core-stage[data-state="idle"] .hud-window{opacity:.72;filter:none}
+.core-stage[data-state="thinking"] .hud-window,.core-stage[data-state="listening"] .hud-window,.core-stage[data-state="speaking"] .hud-window{opacity:1}
+.live-workspace{gap:12px}
+.live-console,.source-board{border:1px solid #28647f;background:linear-gradient(145deg,rgba(5,27,44,.96),rgba(2,12,23,.96));border-radius:6px;box-shadow:inset 0 0 28px #00a5d30b}
+.live-console:before{background:linear-gradient(transparent 49%,rgba(0,210,255,.045) 50%,transparent 51%)}
+.live-node{border:1px solid #328ca8;border-radius:5px;background:#08283d;color:#9cf3ff}
+.live-node.active{background:#07516c;box-shadow:0 0 22px #00d9ff77}
+.live-link{background:linear-gradient(90deg,#12516d,#4beaff,#12516d)}
+.live-meter{background:#12354a}.live-meter i{background:linear-gradient(90deg,#168bff,#00e5ff,#65f7c2)}
+.source-board h3{color:#8cdaed}
+.source-card{border-color:#1c5068;background:#061d30;color:#d9f8ff}
+.source-card strong{color:#75e2f6}.source-card:hover{border-color:#5ceaff;box-shadow:0 0 15px #00cfff20}
+.command input,.screen-question,#documentQuestion{
+ background:rgba(2,12,23,.95)!important;border:1px solid #286b89!important;border-radius:5px!important;color:#edfbff!important
+}
+.command input:focus,.screen-question:focus,#documentQuestion:focus{outline:1px solid #55dfff;box-shadow:0 0 0 3px #00cfff18}
+.command button,.primary{background:linear-gradient(110deg,#0d83b6,#42d9ed);border:1px solid #7beeff66;border-radius:5px;color:#02131d;box-shadow:0 0 16px #00bde522}
+.voice-toggle,.wake-toggle{background:#08243a;border:1px solid #286b89;border-radius:5px;color:#9feeff}
+.voice-toggle.active,.wake-toggle.active{border-color:#65f7c2;color:#65f7c2;box-shadow:0 0 12px #36f5a033}
+aside{gap:14px}
+.metric{color:#b7d1df}.bar{background:#102f43}.bar i{background:linear-gradient(90deg,#147db5,#5ceaff)}
+.weatherbig{color:#c9f7ff}.green{color:#65f7c2}
+.agenda-item{border-color:#174258;color:#b8d3e0}
+.quickgrid{gap:7px}
+.quickbtn{border:1px solid #1b4b64;text-align:center;background:linear-gradient(145deg,#09283c,#061728)}
+.quickbtn em{color:#70e4f8}
+footer{font-size:8px;letter-spacing:3px;color:#537f95;border-top:1px solid #58c9e51c;padding-top:12px}
+.toast{background:#062238;border:1px solid #58dff2;color:#e9fcff;box-shadow:0 0 24px #00bfff44}
+#coraAuthCard{background:linear-gradient(145deg,#09253a,#030b15);border:1px solid #4abbd8;box-shadow:0 0 55px #00bde533}
+#coraAuthCard h1{color:#baf7ff;text-shadow:0 0 18px #00bfff}
+#coraAuthCard input{background:#020c16;color:#effcff;border:1px solid #286b89}
+.transcript-panel{background:rgba(3,17,29,.82);border-color:#285e76}
+.transcript-panel summary{color:#8de7f6}.transcript-panel summary:after{color:#6ceaff}
+#canvasLayer{background:radial-gradient(ellipse at 50% 28%,rgba(7,38,58,.98),rgba(2,8,17,.99) 78%)}
+.cv-title{color:#8deeff;text-shadow:0 0 10px #00cfff}
+.cv-close{border-color:#50cce988;background:#062238;color:#d7fbff}
+.cv-close:hover{background:#0b5570}
+.cv-panel{border-color:#4297b477;background:linear-gradient(135deg,rgba(7,32,50,.96),rgba(2,12,23,.94));box-shadow:0 0 18px #00a8d322}
+.cv-panel:before{border-color:#8beaff18}
+.cv-panel:after{background:linear-gradient(transparent,rgba(95,230,255,.25),transparent)}
+.cv-stat .v{color:#eaffff;text-shadow:0 0 14px #00cfff}
+.cv-text h3,.cv-chart h3{color:#8deeff}
+.research-empty{border-color:#285e76}
+.research-video a{color:#9ceeff}
+#webSearchBtn,#webResearchBtn{display:none!important}
+@media(max-width:1100px){
+ .shell{grid-template-columns:185px minmax(0,1fr);grid-template-rows:76px auto auto auto}
+ aside{grid-column:2;grid-row:3;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .center{grid-column:2;grid-row:2}.bottom{grid-column:2;grid-row:4}
+ nav{grid-column:1;grid-row:2/5}
+ .globe-wrap{min-height:580px}.core-stage{min-height:540px}
+}
+@media(max-width:760px){
+ .shell{display:flex;flex-direction:column;padding:10px;gap:10px}
+ header{min-height:70px;padding:10px 13px}.brand{font-size:21px;letter-spacing:4px}.sub{font-size:7px;letter-spacing:1px}
+ .tagline{display:none}.clock{font-size:15px}
+ nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ nav.panel h2{grid-column:1/-1;margin-bottom:4px}
+ .navbtn{font-size:11px;padding:9px 7px}.navfoot{display:none}
+ .center{min-height:0}.globe-wrap{min-height:500px;padding:10px}
+ .core-stage{min-height:475px}
+ .core-orb{width:150px}
+ .scan{width:300px;height:300px}.orbit{width:285px;height:76px}
+ .core-state{top:calc(50% + 102px);font-size:8px}
+ .hud-window{width:clamp(125px,39%,165px);padding:8px;min-height:76px}
+ .hud-cap{font-size:7px;letter-spacing:1px;margin-bottom:6px}
+ .hud-window strong{font-size:8px}.hud-window p{font-size:8px}
+ .hud-left{left:1%;top:12%}.hud-right{right:1%;top:12%}
+ .hud-system{top:1%;width:145px;min-height:55px}
+ .hud-bottom-left{left:1%;bottom:8%;width:145px;min-height:60px}
+ .hud-code{right:1%;bottom:8%;width:145px;min-height:60px}
+ .hud-bars{display:none}
+ .live-workspace{grid-template-columns:1fr}
+ .live-console{min-height:155px}.source-board{max-height:180px}
+ aside{display:flex;gap:10px}
+ .bottom{display:flex;flex-direction:column}
+ .quickgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .quickbtn{font-size:10px;padding:10px 3px}.quickbtn em{font-size:19px}
+ footer{letter-spacing:1.5px}
+ .command{gap:6px}.command input{flex-basis:100%}
+}
+@media(max-width:390px){
+ .globe-wrap{min-height:450px}.core-stage{min-height:425px}.core-orb{width:128px}
+ .hud-window{width:124px;padding:7px}.hud-system{width:132px}
+ .hud-bottom-left,.hud-code{width:124px}
+ .core-state{top:calc(50% + 88px)}
+ .quickgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){
+ *,*:before,*:after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+
 </body></html>
