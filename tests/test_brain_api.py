@@ -11,7 +11,6 @@ os.environ.pop("DATABASE_URL", None)
 os.environ.pop("VERCEL", None)
 
 import sys, types
-sys.modules.setdefault("groq", types.SimpleNamespace(Groq=lambda *a, **k: None))
 import main
 from fastapi import HTTPException
 from types import SimpleNamespace
@@ -62,8 +61,16 @@ assert len(research["payload"]["videos"]) == 1
 
 # Ensure the integrated endpoints are registered and the dashboard is served.
 paths = {getattr(r, "path", "") for r in main.app.routes}
-for path in ("/brain/overview", "/brain/answer", "/brain/learn", "/brain/knowledge", "/brain/proposals", "/brain/versions", "/brain/research", "/brain.html", "/connectors/whatsapp/send", "/connectors/home-assistant/service", "/operations/audit"):
+for path in ("/brain/overview", "/brain/answer", "/brain/learn", "/brain/knowledge", "/brain/proposals", "/brain/versions", "/brain/research", "/brain.html", "/connectors/whatsapp/send", "/connectors/home-assistant/service", "/operations/audit", "/deployment/readiness", "/ai/test-connections", "/health/ready", "/connectors/calendar/events", "/memories/duplicates"):
+
     assert path in paths, path
+# Google Calendar is read-only, owner-session protected, and audit logged.
+_original_calendar = main.cora_connectors.google_calendar_events
+main.cora_connectors.google_calendar_events = lambda days=7, limit=40: [{"id":"e1", "summary":"Test event", "start":"2026-12-01T10:00:00Z", "end":"2026-12-01T11:00:00Z", "location":"Online", "html_link":"", "all_day":False}]
+calendar = main.connector_calendar_events(7, 40, "owner")
+main.cora_connectors.google_calendar_events = _original_calendar
+assert calendar["items"][0]["summary"] == "Test event"
+
 # Connector actions require an explicit per-action confirmation and are audited.
 from fastapi import HTTPException
 try:
@@ -71,8 +78,10 @@ try:
     raise AssertionError("Unconfirmed WhatsApp send was accepted")
 except HTTPException as exc:
     assert exc.status_code == 428
+_original_whatsapp_send = main.cora_connectors.whatsapp_send_text
 main.cora_connectors.whatsapp_send_text = lambda to, message: {"messages": [{"id": "test-id"}]}
 sent = main.connector_whatsapp_send(main.WhatsAppSendRequest(to="+2348012345678", message="Hello", confirmed=True), "owner")
+main.cora_connectors.whatsapp_send_text = _original_whatsapp_send
 assert sent["success"] is True
 audit = main.operations_audit(10, "owner")["items"]
 assert audit and audit[0]["action"] == "whatsapp.send_text"

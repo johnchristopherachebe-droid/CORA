@@ -19,6 +19,9 @@ def test_integration_status_never_discloses_secrets():
         "EMAIL_OAUTH_CLIENT_ID": "client-id",
         "EMAIL_OAUTH_CLIENT_SECRET": "mail-secret",
         "EMAIL_OAUTH_REFRESH_TOKEN": "refresh-secret",
+        "CALENDAR_OAUTH_CLIENT_ID": "calendar-client",
+        "CALENDAR_OAUTH_CLIENT_SECRET": "calendar-secret",
+        "CALENDAR_OAUTH_REFRESH_TOKEN": "calendar-refresh",
     }
     result = cora_integrations.integration_status(env)
     rendered = repr(result)
@@ -30,7 +33,10 @@ def test_integration_status_never_discloses_secrets():
     assert by_id["telephony"]["status"] == "configured"
     assert by_id["persistent_cloud"]["status"] == "configured"
     assert by_id["email"]["status"] == "configured"
+    assert by_id["calendar"]["status"] == "configured"
+    assert "read-only" in " ".join(by_id["calendar"]["capabilities"]).lower()
     assert "mail-secret" not in rendered and "refresh-secret" not in rendered
+    assert "calendar-secret" not in rendered and "calendar-refresh" not in rendered
     assert "owner-confirmed" in by_id["whatsapp"]["capabilities"][0].lower()
     assert "gmail inbox metadata" in by_id["email"]["capabilities"][0].lower()
 
