@@ -1,0 +1,38 @@
+
+name: CORA Agent Worker
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: cora-agent-worker
+  cancel-in-progress: false
+
+jobs:
+  run-agent-worker:
+    name: Run CORA background tasks
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: Trigger CORA agent worker
+        env:
+          CORA_URL: https://cora-rho-woad.vercel.app
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          VERCEL_BYPASS: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+        run: |
+          set -euo pipefail
+
+          if [ -z "$CRON_SECRET" ]; then
+            echo "CRON_SECRET is missing."
+            exit 1
+          fi
+
+          curl --fail --silent --show-error \
+            --max-time 240 \
+            --request POST \
+            --header "Authorization: Bearer $CRON_SECRET" \
+            --header "x-vercel-protection-bypass: $VERCEL_BYPASS" \
+            "$CORA_URL/cron/agent-worker"
