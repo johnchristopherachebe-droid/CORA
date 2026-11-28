@@ -13,6 +13,8 @@ import cora_knowledge as K
 
 MAX_ANSWER = 4000
 MAX_CLAIMS = 10
+MAX_SOURCE_CHECKS = 2
+TEACHER_TIMEOUT_SECONDS = 8
 _INJECTION = re.compile(r"(ignore (all |any )?(previous|prior|above) (instructions|rules)|disregard (the |your )?(system|previous)|"
                         r"you are now\b|system prompt|reveal your (instructions|prompt)|new instructions\s*:|act as (an? )?(admin|root|developer)|"
                         r"<\s*/?\s*(system|assistant)\s*>|override (your )?(safety|rules|permissions))", re.I)
@@ -79,10 +81,17 @@ def learn(get_connection, question, teachers, sources_fn=None, category="general
         conn.execute("INSERT INTO cora_learning_runs (id, question, status, created_at, finished_at, report_json) VALUES (?, ?, 'running', ?, NULL, NULL)", (run_id, question, db.now()))
     answers, errors, flagged = [], [], []
     for teacher in teachers:
-        if time.time() - started > time_budget:
+        remaining = time_budget - (time.time() - started)
+        if remaining < 3:
             errors.append({"provider": teacher.name, "error": "skipped: time budget used"})
             continue
-        reply = teacher.ask(question)
+        timeout = max(3, min(TEACHER_TIMEOUT_SECONDS, int(remaining)))
+        try:
+            reply = teacher.ask(question, timeout=timeout)
+        except TypeError as error:
+            if "timeout" not in str(error):
+                raise
+            reply = teacher.ask(question)
         text = sanitize(reply.get("text", ""))
         bad = looks_like_injection(text)
         with get_connection() as conn:
@@ -103,9 +112,14 @@ def learn(get_connection, question, teachers, sources_fn=None, category="general
         total = len(answers)
         supported = sum(1 for g in groups if len(g["providers"]) > 1)
         report["agreement"] = round(supported / len(groups), 2) if groups and total > 1 else None
+        source_checks = 0
         for group in groups[:MAX_CLAIMS]:
             providers = sorted(group["providers"])
-            check = check_claim(group["text"], sources_fn)
+            if sources_fn and source_checks < MAX_SOURCE_CHECKS and time.time() - started < time_budget - 8:
+                check = check_claim(group["text"], sources_fn)
+                source_checks += 1
+            else:
+                check = {"verified": None, "evidence": []}
             confidence = min(0.95, 0.3 + 0.2 * (len(providers) - 1) + (0.3 if check["verified"] else 0.0))
             status, note = "candidate", ("verified against: " + ", ".join(e["url"] for e in check["evidence"] if e["url"])) if check["verified"] else (
                 "not found in the sources checked" if check["verified"] is False else "not checked against sources")
