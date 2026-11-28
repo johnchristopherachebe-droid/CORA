@@ -1,106 +1,59 @@
-# CORA integration validation report — 27 November 2026
+# CORA Test Report — 28 November 2026
 
-## Tests run in the build workspace
+## Automated checks
 
-- Python compilation of `main.py`, root Brain modules, package modules, and test files: PASS.
-- `tests/test_phase1_modules.py`: PASS — structured memory, persona, agent plan/act/verify/report, recovery, pause/resume and cancellation checks.
-- `tests/test_phase1_integration.py`: PASS — existing API integration harness, database migration, chat/memory/agent routes and signed session checks.
-- `tests/test_brain_foundation.py`: PASS — all 20 Brain Foundation check groups, including independent skills, candidate learning, provenance, injection screening, versioned approval, rollback, evaluation and audit.
-- `tests/test_extensions.py`: PASS — owner approval primitives, isolated upgrade proposal safeguards, research URL filtering and local model URL checks.
-- `tests/test_brain_api.py`: PASS — integrated Brain initialisation, owner-session guard, benchmark-required approval, research source/video separation and route registration.
+| Check | Result |
+|---|---|
+| Python compilation (`python -m compileall -q .`) | PASS |
+| Full pytest suite | PASS — 80 passed |
+| Brain foundation | PASS — all 20 check groups |
+| Phase 1 modules | PASS — memory ranking, atomic task leases, worker continuation and interrupted-planning recovery |
+| Phase 1 integration | PASS — chat memory context, Brain context, model-assisted task routing, unique session tokens and cloud session fail-closed behaviour |
+| Brain API | PASS |
+| Extensions | PASS — 5 tests |
+| Integrations and research | PASS |
+| Command-first research | PASS |
+| Connectors | PASS — 10 tests |
+| UI upgrade | PASS — pink identity, wake phrase, foreground-only microphone listening, collapsible conversation transcript, memory controls, real task agenda, readiness panel and versioned static-only service-worker cache (v3) |
+| Multi-model collaboration | PASS — agreement grouping, single-provider refusal and injection screening |
+| Memory deduplication | PASS — high-confidence duplicate detection, contradiction preservation and review-only suggestions |
+| Deployment readiness | PASS — environment blockers, DB probe, cloud/local mode and secret redaction |
+| Provider router | PASS — Groq-to-Gemini HTTP failover, bearer headers, configured order, timeout, production model IDs, Gemini-first vision and Groq browser-search tool routing |
+| Dynamic command replies | PASS — task/note/search/app/folder confirmations, cloud capability notices, completed-action responses and declined-action acknowledgements are generated from verified facts |
+| Cron endpoint security | PASS — both scheduled endpoints reject missing/incorrect secrets; worker invocation is gated; real ASGI middleware-chain test passes |
+| Cloud session signing | PASS — cloud login and protected routes fail closed without a dedicated 32+ character SESSION_SECRET; local compatibility retained |
+| Cloud URL safety | PASS — rejects private/local hosts, credentials, invalid ports and non-web schemes |
+| Google Calendar | PASS — read-only event listing, OAuth requirement, cancelled-event filtering and action audit |
+| PostgreSQL pool | PASS — bounded pool size, connection timeout and database-target recreation |
+| Packaging configuration | PASS — dependency manifest alignment, Python runtime, explicit FastAPI entrypoint, cron/function routes, and source archive secret/database/symlink exclusions and output-path safety |
+| JavaScript syntax | PASS — all inline scripts in `public/index.html` and `public/brain.html`, plus `public/sw.js` |
+| Configuration parsing | PASS — `vercel.json` JSON and `pyproject.toml` TOML |
+| FastAPI smoke | PASS — local TestClient route and security-header checks |
 
-## What this validates
+## Changes covered
 
-The Brain Foundation modules are wired into `main.py`; first use applies the Brain database migrations and creates a baseline brain version. The `/brain.html` control centre calls the protected `/brain/*` routes. Existing Phase 1 functionality remains present and its regression checks pass.
+- Groq-first/Gemini-fallback default provider order.
+- Dynamic model-generated command/action wording from verified facts; fixed text is retained for technical/security fallbacks rather than routine action conversation.
+- Query-relevant local memory retrieval plus dashboard search/edit/category management.
+- Independent multi-provider peer review on explicit cross-check requests. Provider agreement is not represented as factual proof.
+- Request-goal faithfulness checks, strict task tool contracts and final deliverable synthesis.
+- Read-only Google Calendar OAuth connector with separate scope/token configuration and action audit.
+- Cloud URL safety validation for website-opening actions and search-result URLs.
+- Atomic task leases, bounded worker continuation, stale planning recovery and sticky cancellation.
+- Bounded per-instance PostgreSQL connection pooling with direct fallback marked as a readiness blocker.
+- Current Groq/Gemini production model defaults and Gemini-first image routing.
+- Protected cron worker, persistent login throttling, unique signed session tokens and security response headers.
+- Deployment readiness probes and owner-only live AI provider connection checks.
+- PDF, DOCX, XLSX and PPTX reader dependencies in both dependency manifests.
+- Static-only service worker cache to prevent private API data from being stored in the app-shell cache.
+- Voice listening pauses when the app is backgrounded and resumes only when the user returns; ElevenLabs errors no longer log raw exception text.
+- Release packager and checklist: verifies required files and archive integrity while excluding `.env*` (except `.env.example`), local databases, backups and caches.
 
-## Not validated in this workspace
+## Important limits of this report
 
-- A real PostgreSQL database or a live Vercel deployment.
-- Live provider API keys, provider quotas, real-time search quality, YouTube result quality, or real network latency.
-- Cross-instance persistence of research sessions on Vercel (the current research session store uses ephemeral `/tmp`).
-- A trained standalone language model or extraction of private model weights/system prompts (not implemented and not part of this design).
-- Production code self-modification or automatic deployment. `upgrade_manager.py` is an isolated-workspace proposal framework only; it is not wired to overwrite the live app.
-- Phone, laptop, TV or smart-home control integrations.
-
-Before deploying, back up the production database, configure `CORA_ACCESS_PASSWORD` and a 32+ character `SESSION_SECRET`, add the AI provider keys you intend to use, and test the update on a staging deployment first.
-
-## Integrated upgrade verification — 27 November 2026
-
-- `python -m py_compile main.py cora_*.py cora/*.py research_workspace.py` — PASS.
-- `tests/test_phase1_modules.py` — PASS.
-- `tests/test_phase1_integration.py` — PASS (74 routes discovered).
-- `tests/test_brain_foundation.py` — PASS (20 check groups).
-- `tests/test_extensions.py` — PASS (5 tests).
-- `tests/test_brain_api.py` — PASS.
-- `tests/test_integrations_research.py` — PASS (credential redaction, integration readiness metadata, SQLite research persistence and unsafe URL filtering).
-- Inline JavaScript syntax checks for `public/index.html` and `public/brain.html` — PASS using Node.js.
-
-Not verified in this environment: live PostgreSQL connectivity, Vercel deployment, real AI provider API calls, Twilio/WhatsApp/email/Smart Home connections, native iOS actions, and a separately installed desktop companion. Those integrations require provider accounts, credentials, platform permissions or a dedicated local application and are not represented as active features.
-
-
-## Continued build verification — 27 November 2026
-
-- Corrected the actual voice-listener regex and UI copy to recognise “CORA” and “Hey CORA”; tested both phrases and command-prefixed variants in Node.js — PASS.
-- Main dashboard pink theme overrides and mobile PWA metadata — PASS (static UI checks).
-- PWA manifest JSON and all referenced PNG icons — PASS.
-- Research history UI listing, reopening and multi-session tab rendering — PASS (static UI checks); backend persistence tests are covered by `tests/test_integrations_research.py`.
-- `tests/test_ui_upgrade.py` — PASS.
-- Inline JavaScript syntax checks for `public/index.html` and `public/brain.html` — PASS.
-
-The PWA is an installable web app shell, not a native iOS application. Browser wake phrase support is not an always-on operating-system wake-word service. The phone receptionist, live WhatsApp/email account access, installed desktop companion, native iPhone Shortcuts actions and live smart-home device control remain unimplemented provider/device integrations; the Integrations page is a readiness catalogue, not proof of live connectivity.
-
-
-## Command-first research update — 27 November 2026
-
-- Added `/web/unified-search`, which concurrently queries general web results, news results and YouTube video results — source-level checks PASS.
-- Added URL filtering and strict 11-character YouTube video ID validation before generating privacy-enhanced embed URLs — source-level checks PASS.
-- Replaced separate research action buttons with a command-first search field and tabbed Overview, Web, News and Videos result views — static UI checks PASS.
-- Search requests phrased in ordinary chat (for example, “search the web for…”, “look up…”, “research…” and “find videos about…”) route directly to unified search — static UI checks PASS.
-- Hidden the chat Send button; Enter submits typed requests. Voice and essential stop/session controls remain available.
-- `python tests/test_command_first_research.py` — PASS.
-- `python tests/test_ui_upgrade.py` — PASS.
-- `python tests/test_phase1_integration.py` — PASS.
-- `python tests/test_phase1_modules.py` — PASS.
-- `python tests/test_brain_foundation.py` — PASS (20 check groups).
-- `python tests/test_brain_api.py` — PASS.
-- `python tests/test_extensions.py` — PASS (5 tests).
-- `python tests/test_integrations_research.py` — PASS.
-- Python compilation and inline JavaScript syntax check — PASS.
-
-Live search quality, live YouTube availability and real network behaviour were not verified because this build environment does not have the project's third-party runtime dependencies and live provider credentials configured. Search results depend on the external DuckDuckGo HTML endpoint and may vary by region or provider response.
-
-## Master update continuation — Groq correction and confirmed connectors — 27 November 2026
-
-- Confirmed the existing primary provider integration is **Groq** (`groq` SDK, `GROQ_API_KEY`, `GROQ_MODEL`).
-- Added `cora_connectors.py` with an HTTPS-only Home Assistant adapter. State reads are limited; write actions allow only light, switch and scene service calls with entity/domain validation.
-- Added official WhatsApp Business Cloud API text sending. International recipient format, message length, API version and credentials are validated.
-- Added protected owner-session endpoints for Home Assistant state reads, Home Assistant service actions, WhatsApp sends and action audit retrieval.
-- Every external write requires an explicit `confirmed: true` field. A model-generated plan cannot invoke these connectors on its own.
-- Added a persistent action audit table. WhatsApp message bodies are not stored and recipient numbers are masked in audit entries.
-- Added Integrations dashboard controls for Home Assistant state inspection, reviewed WhatsApp sends and audit history.
-- Added connector setup documentation and environment variable for WhatsApp Graph API version.
-- Added connector safety tests (5 checks), owner confirmation/audit API tests, and dashboard integration checks.
-- Python compilation — PASS.
-- `tests/test_phase1_modules.py` — PASS.
-- `tests/test_phase1_integration.py` — PASS.
-- `tests/test_brain_foundation.py` — PASS (20 check groups).
-- `tests/test_brain_api.py` — PASS, including unconfirmed-send rejection and action-audit check.
-- `tests/test_extensions.py` — PASS (5 tests).
-- `tests/test_integrations_research.py` — PASS.
-- `tests/test_ui_upgrade.py` — PASS.
-- `tests/test_command_first_research.py` — PASS.
-- `tests/test_connectors.py` — PASS (5 checks).
-- JavaScript syntax checks for the main dashboard and Brain dashboard — PASS.
-
-- Added Gmail OAuth refresh-token support, recent inbox metadata/snippet retrieval and owner-confirmed email sending. Full message bodies and attachments are not fetched.
-- Added signed Twilio inbound voice webhooks with explicit AI identity disclosure, short speech turns, bounded response length and no audio/transcript retention.
-- Added Gmail compose/send and inbox review controls to the Brain Integrations dashboard.
-- Twilio configuration now requires the account SID, auth token, phone number and a public HTTPS origin; webhook signatures are validated before processing.
-- Expanded connector tests to 8 checks, including Gmail message encoding and Twilio signature validation — PASS.
-- Updated integration readiness to describe implemented Gmail and Twilio capabilities without claiming credentials are live.
-- Python compilation — PASS; main module import and 90 route registrations verified using a local Groq SDK stub because the `groq` package is not installed in this build environment.
-- Browser JavaScript syntax checks — PASS.
-
-### External setup and validation still required
-
-Gmail OAuth consent and credentials, Twilio account/number/webhook configuration, WhatsApp Business credentials, Home Assistant HTTPS endpoint/token, production database, and AI provider keys must be supplied by the owner in private deployment settings. Live API delivery and live phone calls were not tested in this workspace. Native iOS Shortcuts actions still require Apple-side setup and permissions. A separately installed and paired desktop companion is not included, so this browser app cannot independently control an unpaired computer. Production Vercel deployment and GitHub pushes were not performed.
+- The sandbox runs Python 3.13 while this project is pinned to Python 3.12. The full tests passed on 3.13, but the release packager deliberately refuses to create an archive until the complete checks run under the target 3.12 runtime. The sandbox could not reach the package index and `psycopg` was not installed, so PostgreSQL was not exercised. The Groq SDK is not a runtime dependency (Groq uses the shared HTTPS adapter). The four document-reader modules were available locally, but a clean Vercel dependency installation was not performed.
+- The strict release-packager CLI was tested to reject the wrong Python runtime before writing a certified release ZIP. A separate clean GitHub source-upload ZIP was created after the non-runtime checks passed; it is explicitly not production-certified. See `GITHUB_UPLOAD_NOTES.md`.
+- The real FastAPI smoke used a local SQLite test database. It does not prove PostgreSQL schema compatibility against the user's production database.
+- These checks do not establish live Groq/Gemini connectivity, external search reliability, Vercel Cron execution, Gmail OAuth, WhatsApp Business, Twilio, Home Assistant or a production Vercel deployment.
+- Vercel deployment must be run with the required environment variables, and `/brain.html` → Deployment readiness must pass in the target project before the build is labelled deployment-ready.
+- No GitHub push or production deployment was performed. Vercel was prepared by adding the protected `CRON_SECRET` variable for Production and Preview; its value remains stored in Vercel and is not included in this source archive. The new local source still requires upload to GitHub and a fresh Vercel build/live verification. The two standalone Phase 1 check scripts are named `phase1_modules_check.py` and `phase1_integration_check.py` so pytest does not import their deliberate dependency stubs into the unit-test process.

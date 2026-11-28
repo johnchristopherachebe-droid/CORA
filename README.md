@@ -6,7 +6,7 @@ This release preserves the Vercel FastAPI backend, dashboard, British/Deep/Calm 
 
 CORA checks the provider keys you configure and tries providers in the order in `AI_BRAIN_ORDER`. If a provider returns an error (for example, a rate limit, unavailable model or temporary outage), CORA tries the next configured provider. Provider keys are kept on the server; they are never sent to the dashboard.
 
-**If `AI_BRAIN_ORDER` is not set, only Groq is used.** To get failover, set it, for example `gemini,groq,cerebras,openrouter`. Providers without a key are skipped. Free quotas and model availability vary by provider and can change. Automatic failover does not create unlimited free usage.
+**If `AI_BRAIN_ORDER` is not set, CORA tries Groq first and Gemini second.** Providers without a key are skipped. Set an explicit order such as `groq,gemini,cerebras,openrouter` to customise routing. Free quotas and model availability vary by provider and can change; automatic failover does not create unlimited free usage.
 
 ### Add provider keys in Vercel
 
@@ -21,34 +21,34 @@ At least one provider key is required. To get automatic failover, configure two 
 
 Optional routing settings:
 
-- `AI_BRAIN_ORDER=gemini,groq,cerebras,openrouter`
-- `GEMINI_CHAT_MODEL=gemini-2.5-flash`
-- `GEMINI_BUILDER_MODEL=gemini-2.5-flash`
-- `GEMINI_VISION_MODEL=gemini-2.5-flash`
+- `AI_BRAIN_ORDER=groq,gemini,cerebras,openrouter`
+- `GEMINI_CHAT_MODEL=gemini-3.8-flash`
+- `GEMINI_BUILDER_MODEL=gemini-3.8-flash`
+- `GEMINI_VISION_MODEL=gemini-3.8-flash`
 - `GROQ_MODEL=openai/gpt-oss-120b`
 - `GROQ_BUILDER_MODEL=openai/gpt-oss-120b`
-- `GROQ_VISION_MODEL=qwen/qwen3.8-27b`
+- Groq image fallback is disabled unless you explicitly set `GROQ_VISION_MODEL` to a Groq multimodal model; Qwen 3.8 27B is preview-only and is not the production default.
 - `CEREBRAS_MODEL=gpt-oss-120b`
 - `OPENROUTER_MODEL=openai/gpt-oss-120b:free`
 
-Model IDs are defaults, not guarantees. Check each provider's current model catalogue and your account's access. You can override task-specific models with variables such as `CEREBRAS_BUILDER_MODEL` or `OPENROUTER_VISION_MODEL`.
+Model IDs are defaults, not guarantees. Check the [Groq supported-model catalogue](https://console.groq.com/docs/models), [Groq model changelog](https://console.groq.com/docs/changelog) and [Gemini API model catalogue](https://ai.google.dev/gemini-api/docs/models) before pinning future models. You can override task-specific models with variables such as `CEREBRAS_BUILDER_MODEL` or `OPENROUTER_VISION_MODEL`.
 
-**Research note:** the existing web-research feature uses Groq's provider-specific browser-search tool. It therefore routes that particular task to Groq only. If no Groq key is configured, that research feature reports that no compatible provider is configured; ordinary chat, document analysis and Builder can use the other providers.
+**Research note:** CORA's cited research engine uses provider-independent web search and page reading, then asks the configured model router to synthesise the collected sources. The older provider-specific browser tool remains an optional route, not a requirement for the main research workspace.
 
 ## Deploy or update on Vercel
 
 1. Extract this ZIP.
 2. Replace the files in your existing private GitHub repository with these files. Keep the directory structure intact.
 3. Do not upload `.env`, `jarvis_memory.db`, database backups or API keys.
-4. In Vercel, add provider keys under **Settings → Environment Variables**. Keep your existing `DATABASE_URL` and `CORA_ACCESS_PASSWORD` unchanged, and **add a new `SESSION_SECRET`** (32+ random characters, see `.env.example`).
-5. Set `AI_BRAIN_ORDER` to your preferred order (see above).
-6. Redeploy the project.
-7. Sign in to CORA and open `/ai/status` while logged in to see which providers are configured and their priority (the endpoint never reveals keys).
+4. In Vercel, add the required environment variables from `.env.example`: persistent, preferably pooled PostgreSQL `DATABASE_URL` and `CORA_DB_POOL_MAX` (default 4), `CORA_ACCESS_PASSWORD` (16+ characters), `SESSION_SECRET` (32+ random characters), `CRON_SECRET` (32+ random characters), and at least one AI provider key. For the intended Groq-first/Gemini-fallback setup, configure both `GROQ_API_KEY` and `GEMINI_API_KEY`.
+5. Set `AI_BRAIN_ORDER=groq,gemini` unless you have a reason to change it. Set `CORA_TIMEZONE` to the timezone used for scheduled briefings.
+6. Ensure the Vercel project uses Python 3.12 and redeploy from the project root so `requirements.txt`, `pyproject.toml`, `main.py`, `public/` and `vercel.json` are included.
+7. After deployment, sign in, open `/brain.html`, run **Deployment readiness**, and run **Test AI provider connections**. Do not treat a successful build as proof that the database, AI providers or third-party connectors are live.
 
 
 ## Phase 1 upgrade: intelligence foundation
 
-**Personality.** CORA speaks in the first person in natural British English, never calls you "Sir", is honest about what she cannot do yet, and applies this everywhere (chat, research, morning briefing, skills).
+**Personality.** CORA speaks in the first person in natural British English, never calls you "Sir", is honest about what she cannot do yet, and applies this everywhere (chat, research, morning briefing, skills). Routine command confirmations and action acknowledgements are generated from verified operation facts rather than fixed conversational templates; deterministic wording is reserved for technical and security fallbacks.
 
 **Structured memory.** Memories now have categories: project, preference, decision, person, fact, general. Existing memories are kept (they become "general").
 - Chat: `remember project: ...`, `remember that I prefer ...` (category is guessed if you do not give one), `what do you remember`, `what should you remember` (she suggests; you decide), `forget memory 12`.
@@ -60,13 +60,13 @@ Model IDs are defaults, not guarantees. Check each provider's current model cata
 - Verification: tasks and notes are checked by reading them back from the database; research and drafts get a second model check, and are marked "unchecked" if that check is unavailable.
 - Safety: the plan is made once from your request only. Text found on web pages or documents is treated as data and can never add steps.
 - Say `how's my task going`, `continue my task`, or `stop` in chat. API: `POST /agent/tasks`, `GET /agent/tasks`, `GET /agent/tasks/{id}`, `POST /agent/tasks/{id}/run|resume|cancel`, and `POST /agent/stop-all` (emergency stop).
-- Vercel stops a request after about 60 seconds, so a long job pauses and carries on when you say "continue". True background running arrives in Phase 4.
+- Vercel stops a request at the configured function limit. Long jobs persist their progress and can continue through the protected, scheduled `/cron/agent-worker` endpoint when `DATABASE_URL` and `CRON_SECRET` are configured. This is scheduled continuation, not an always-on worker.
 
-**Security.** Login tokens are signed with `SESSION_SECRET`. Until you set it, the old password-based signing stays active so nothing breaks; `/ai/status` shows `session_secret_configured`. Once you set it, existing sessions end and you sign in again.
+**Security.** Cloud login tokens use a dedicated `SESSION_SECRET` and a unique nonce per login. Cloud login and protected routes fail closed unless this dedicated secret is at least 32 characters; the access password is never used as a cloud session-signing fallback. Cloud readiness checks enforce this requirement. Failed-login rate limiting is persisted in the database when it is reachable, with an in-memory fallback for database outages.
 
-**Code layout.** New logic lives in `cora_persona.py`, `cora_memory.py` and `cora_agent.py`. `main.py` is unchanged except for wiring. Splitting the older sections out of `main.py` is still to do.
+**Code layout.** Shared logic is separated into focused modules such as `cora_persona.py`, `cora_memory.py`, `cora_agent.py`, `cora_collaboration.py`, `cora_deployment.py`, the Brain modules and `research_workspace.py`. `main.py` remains the FastAPI composition layer and still contains some legacy application routes that can be modularised in a later refactor.
 
-**Tests.** `python tests/test_phase1_modules.py` and `python tests/test_phase1_integration.py` (see `TEST_REPORT.md` for what they do and do not prove).
+**Tests.** `python tests/phase1_modules_check.py` and `python tests/phase1_integration_check.py` (see `TEST_REPORT.md` for what they do and do not prove).
 
 ## Existing services preserved
 
@@ -76,7 +76,7 @@ Model IDs are defaults, not guarantees. Check each provider's current model cata
 - PostgreSQL persistence for chat history, memories, tasks, notes and Builder files.
 - Private password login and expiring session token.
 - Builder preview/apply/test/fix workflows.
-- Document analysis, vision and existing research route.
+- Document analysis for TXT, Markdown, CSV, JSON, PDF, DOCX, XLSX and PPTX (the corresponding reader packages are included in the deployment dependencies), vision and cited research.
 
 ## Important limitations
 
@@ -118,7 +118,7 @@ The Brain API is protected by the same signed CORA session and requires `CORA_AC
 - `GET /brain/audit`, `POST /brain/consolidate/preview|apply`
 - `GET|POST /brain/research`, `GET /brain/research/{session_id}`
 
-The Brain Foundation is a versioned knowledge system, not a trained replacement language model. It can use configured providers as teachers, but their responses remain untrusted candidates until reviewed and promoted. Its independent reasoning and benchmark scoring are heuristic/lexical, not equivalent to a frontier model. Research sessions use the configured PostgreSQL database when `DATABASE_URL` is set; local installs use SQLite. Without a cloud database, a Vercel deployment falls back to ephemeral `/tmp` storage and history is not durable across serverless instance replacement. The Research tab lists saved sessions and lets you reopen them; each session separates overview, sources and videos. Video discovery is a YouTube-filtered public search result, not a guaranteed video transcript or quality check.
+The Brain Foundation is a versioned knowledge system, not a trained replacement language model. It can use configured providers as teachers, but their responses remain untrusted candidates until reviewed and promoted. Its independent reasoning and benchmark scoring are heuristic/lexical, not equivalent to a frontier model. Research sessions use the configured PostgreSQL database when `DATABASE_URL` is set; local installs use SQLite. A Vercel deployment without `DATABASE_URL` is not ready: core persistent endpoints return service-unavailable responses. The research workspace has an ephemeral `/tmp` fallback for limited local operation, but that data is not durable across serverless instance replacement. The Research tab lists saved sessions and lets you reopen them; each session separates overview, sources and videos. Video discovery is a YouTube-filtered public search result, not a guaranteed video transcript or quality check.
 
 ### Self-upgrade safety
 
@@ -130,8 +130,8 @@ Run from the project root:
 
 ```bash
 python -m py_compile main.py cora_*.py research_workspace.py
-python tests/test_phase1_modules.py
-python tests/test_phase1_integration.py
+python tests/phase1_modules_check.py
+python tests/phase1_integration_check.py
 python tests/test_brain_foundation.py
 python tests/test_extensions.py
 python tests/test_brain_api.py
@@ -142,8 +142,8 @@ python tests/test_brain_api.py
 
 - **Voice wake phrase:** the browser voice standby now activates on “CORA” (and accepts “Hey CORA”). Listening remains opt-in; browser/device support and microphone permission are required.
 - **First-person UI copy:** user-facing dashboard responses and confirmation prompts no longer address the user as “Sir”; CORA's visible status copy uses first-person language.
-- **Research persistence:** research sessions use the configured PostgreSQL database when `DATABASE_URL` is present. Local installs continue to use a local SQLite file. A Vercel deployment without `DATABASE_URL` still falls back to ephemeral `/tmp` storage and is not durable.
-- **Integration readiness centre:** `/brain.html` now includes an Integrations tab and the authenticated `GET /integrations/status` endpoint. It reports setup requirements without exposing secrets. Telephony, WhatsApp, email, smart-home, desktop and native iPhone entries are readiness scaffolds only; they are not live integrations in this release.
+- **Research persistence:** research sessions use the configured PostgreSQL database when `DATABASE_URL` is present. Local installs continue to use a local SQLite file. A Vercel deployment without `DATABASE_URL` is not ready; the research workspace may use an ephemeral `/tmp` fallback, but it is not durable and core persistent endpoints remain unavailable.
+- **Integration readiness centre:** `/brain.html` includes an Integrations tab and authenticated `GET /integrations/status`. It reports setup requirements without exposing secrets. Gmail, read-only Google Calendar, WhatsApp Business, Home Assistant and Twilio have permission-gated connector code; each still needs provider credentials, consent and live testing. Desktop companion and native iPhone actions remain platform setup items.
 - **Security:** readiness reporting never returns credential values. Existing approval boundaries for Builder actions and brain knowledge changes remain in place.
 
 Optional integration environment-variable names are listed in `.env.example`. Adding credentials alone does not activate an integration or prove that a provider connection works. Do not add secrets to source control.
@@ -180,11 +180,11 @@ These endpoints require an authenticated CORA owner session, including local dep
 
 ## Provider naming
 
-CORA uses **Groq** (`GROQ_API_KEY`, `GROQ_MODEL`) and Gemini. The provider router, SDK import and documentation consistently use Groq.
+CORA uses **Groq** (`GROQ_API_KEY`, `GROQ_MODEL`) and Gemini. Both are called through their OpenAI-compatible HTTPS endpoints, so a provider-specific Python SDK is not required.
 
 ## Remaining external setup
 
-Twilio receptionist webhooks, email OAuth mailbox operations, native iOS Shortcuts actions, and a separately paired desktop companion still require additional provider-specific implementation and/or installation. The web app cannot independently access private iPhone data or control a desktop that has not installed and paired a local companion.
+Twilio receptionist webhooks and email/calendar OAuth still require provider-specific credentials and consent. Native iOS Shortcuts actions and a separately paired desktop companion require platform-specific setup and installation. The web app cannot independently access private iPhone data or control a desktop that has not installed and paired a local companion.
 
 
 ## Gmail and Twilio receptionist connectors
@@ -192,6 +192,10 @@ Twilio receptionist webhooks, email OAuth mailbox operations, native iOS Shortcu
 ### Gmail
 
 Configure `EMAIL_OAUTH_CLIENT_ID`, `EMAIL_OAUTH_CLIENT_SECRET`, and `EMAIL_OAUTH_REFRESH_TOKEN` from a Google OAuth client authorised by the mailbox owner. Grant only the Gmail scopes required for the selected operations (`gmail.readonly` for recent inbox metadata and `gmail.send` for sending). The refresh token must be stored in private environment settings, never committed.
+
+### Google Calendar (read-only)
+
+Configure `CALENDAR_OAUTH_CLIENT_ID`, `CALENDAR_OAUTH_CLIENT_SECRET`, and `CALENDAR_OAUTH_REFRESH_TOKEN` using a separately authorised Google OAuth grant with the narrow `https://www.googleapis.com/auth/calendar.events.readonly` scope. `GET /connectors/calendar/events?days=7&limit=40` returns bounded event summaries from the primary calendar. The connector cannot create, edit or delete events. Calendar access is owner-session protected and reads are recorded in the action audit.
 
 - `GET /connectors/email/recent?limit=10` returns sender, subject, date, unread state and a short provider snippet. It does not fetch full message bodies or attachments.
 - `POST /connectors/email/send` requires an authenticated owner session and JSON `{"to":"person@example.com","subject":"...","body":"...","confirmed":true}`. Without `confirmed: true`, it returns HTTP 428.
@@ -205,3 +209,40 @@ Twilio webhook signatures are validated against the configured public URL. If th
 ### What still needs external setup
 
 The code does not grant CORA native iOS permissions or remote desktop control. iPhone actions still require Apple Shortcuts and user-granted permissions. Desktop control requires a separately installed and paired local companion; no always-on remote desktop daemon is included. No external service can be live-tested without the owner's provider credentials, consent and endpoint configuration. Do not paste API secrets into chat or commit them to Git.
+
+## Durable agent continuation (areas 1–3 upgrade)
+
+CORA can persist a task plan and continue paused work through the protected `/cron/agent-worker` endpoint. In Vercel, configure:
+
+- `DATABASE_URL` pointing to a persistent PostgreSQL database (use the provider's pooled connection URL where available).
+- `CORA_DB_POOL_MAX` between 1 and 10; the default per-instance pool size is 4.
+- `CRON_SECRET` as a long random secret. Vercel Cron sends it as `Authorization: Bearer <CRON_SECRET>`.
+- Keep the `/cron/agent-worker` entry in `vercel.json`; the current schedule runs every 15 minutes and processes one task chunk per invocation. This cadence is compatible with Vercel Hobby cron frequency limits; check your plan's current limits before changing it.
+
+The worker automatically continues only `planned` and `paused` tasks. A task that fails verification moves to `needs_attention` and requires an explicit user resume. Cancellation is sticky. This is scheduled durable continuation, not a permanently running background process; it depends on Vercel Cron and persistent database availability.
+
+## Query-relevant memory
+
+`GET /memories/search?q=<text>&limit=12` returns ranked memories with relevance scores and matched terms. The ranking is local lexical retrieval (IDF, query coverage, phrase and recency signals); it does not transmit private memory content to an embedding provider. Normal chat and task planning use relevant memories when a query is available, with a compact grouped fallback when no match is found.
+
+
+## Release readiness and final verification
+
+See `RELEASE_CHECKLIST.md` for the complete source, Vercel configuration, live verification and release gates. Use `python scripts/package_release.py --output ../CORA-Master-Release.zip` only after the checks are complete; the packager runs the local release checks first and excludes environment secrets and local database files.
+
+The owner-only **Deployment readiness** panel in `/brain.html` checks:
+
+- At least one configured AI provider (and warns when only one is available).
+- A reachable application database and the bounded `psycopg_pool` connection pool; cloud deployments require persistent PostgreSQL through `DATABASE_URL`.
+- Cloud access password, dedicated session signing secret and cron secret lengths.
+- The PDF, Word, Excel and PowerPoint document reader packages.
+
+`GET /health/ready` is a low-detail platform health probe. `GET /deployment/readiness` returns detailed checks only after owner authentication. `POST /ai/test-connections` performs explicit, small test requests to configured learning providers; it does not expose keys or provider response content.
+
+Before production release, run the complete checks listed in `TEST_REPORT.md`, then run the readiness panel after deployment. A green code test cannot prove that an external account is authorised or that a third-party API will remain available. Configure credentials directly in Vercel; never paste them into chat or commit them.
+
+## Multi-model review and memory management
+
+- Ask CORA to **cross-check this** or **get a second opinion from multiple models** to request an independent Groq/Gemini (and other configured teacher) comparison. CORA screens suspicious provider output, compares agreement and conflicts, then synthesises the results. Model agreement is explicitly not presented as proof and is not a substitute for primary-source fact-checking.
+- The main dashboard memory panel supports ranked search, editing, categorisation, deletion and review-only near-duplicate suggestions; CORA does not merge or delete similar memories automatically. `/memories/search` uses explainable local lexical ranking and does not send private memory text to an embedding provider.
+- The main dashboard no longer displays sample weather or invented agenda entries. Runtime metrics and agenda items are drawn from the actual CORA server and saved tasks.

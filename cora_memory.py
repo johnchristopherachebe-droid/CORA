@@ -73,6 +73,35 @@ def ensure_schema(get_connection, postgres: bool):
                 conn.execute("ALTER TABLE memories ADD COLUMN updated_at TEXT")
 
 
+def _duplicate_terms(text):
+    ignored = {"the", "and", "for", "with", "from", "that", "this", "user", "their", "they", "them", "about"}
+    return {term for term in re.findall(r"[a-z0-9]+", (text or "").lower()) if term not in ignored}
+
+
+def duplicate_groups(get_connection, limit=30, threshold=0.80):
+    """Return review-only near-duplicate pairs; never deletes or merges user memories."""
+    rows = list_all(get_connection)[:500]
+    terms = {row["id"]: _duplicate_terms(row["content"]) for row in rows}
+    matches = []
+    seen = set()
+    for i, left in enumerate(rows):
+        left_terms = terms[left["id"]]
+        if len(left_terms) < 4:
+            continue
+        for right in rows[i + 1:]:
+            right_terms = terms[right["id"]]
+            if len(right_terms) < 4:
+                continue
+            score = len(left_terms & right_terms) / max(1, len(left_terms | right_terms))
+            pair = tuple(sorted((left["id"], right["id"])))
+            if score >= threshold and pair not in seen:
+                seen.add(pair)
+                matches.append({"left": left, "right": right, "similarity": round(score, 3)})
+                if len(matches) >= max(1, min(int(limit), 100)):
+                    return matches
+    return matches
+
+
 def add(get_connection, content: str, category=None):
     """Save a memory. Returns (id, category, already_existed)."""
     content = (content or "").strip()[:1000]
@@ -80,9 +109,19 @@ def add(get_connection, content: str, category=None):
         return None, None, False
     category = normalise_category(category) if category else guess_category(content)
     with get_connection() as conn:
-        existing = conn.execute("SELECT id, category FROM memories WHERE LOWER(content) = LOWER(?)", (content,)).fetchone()
+        existing = conn.execute("SELECT id, category, content FROM memories WHERE LOWER(content) = LOWER(?)", (content,)).fetchone()
         if existing:
             return existing[0], existing[1], True
+        candidate_terms = _duplicate_terms(content)
+        if len(candidate_terms) >= 4:
+            rows = conn.execute("SELECT id, category, content FROM memories ORDER BY id DESC LIMIT 500").fetchall()
+            for row in rows:
+                prior_terms = _duplicate_terms(row[2])
+                if len(prior_terms) < 4:
+                    continue
+                similarity = len(candidate_terms & prior_terms) / max(1, len(candidate_terms | prior_terms))
+                if similarity >= 0.92:
+                    return row[0], row[1], True
         cursor = conn.execute("INSERT INTO memories (content, category) VALUES (?, ?)", (content, category))
         return cursor.lastrowid, category, False
 
@@ -98,6 +137,84 @@ def list_all(get_connection, category=None):
         rows = conn.execute(sql, params).fetchall()
     return [{"id": r[0], "content": r[1], "created_at": r[2], "category": r[3] or "general", "updated_at": r[4]} for r in rows]
 
+
+
+# Query-time retrieval: lightweight lexical ranking that works on SQLite and Postgres
+# without an embedding service. Scores combine IDF-weighted token overlap, phrase match,
+# category relevance and recency; results remain explainable and deterministic.
+_STOP_WORDS = {
+    "a", "an", "and", "are", "as", "at", "be", "been", "but", "by", "for",
+    "from", "had", "has", "have", "i", "in", "is", "it", "of", "on", "or",
+    "our", "that", "the", "their", "them", "there", "this", "to", "we", "with",
+    "you", "your", "me", "my", "about", "please", "what", "when", "where",
+    "who", "why", "how", "can", "could", "would", "should", "do", "does",
+}
+
+def _terms(text):
+    return {t for t in re.findall(r"[a-z0-9][a-z0-9_'-]{1,}", (text or "").lower()) if t not in _STOP_WORDS}
+
+def retrieve(get_connection, query: str, limit: int = 12, category=None):
+    """Return the most relevant saved memories for a query, with transparent scores.
+
+    This is lexical retrieval rather than vector search; it deliberately avoids sending
+    private memory text to an embedding provider.
+    """
+    query = (query or "").strip()
+    if not query:
+        return list_all(get_connection, category)[:max(1, min(int(limit), 50))]
+    rows = list_all(get_connection, category)
+    q = _terms(query)
+    if not q or not rows:
+        return []
+    # Inverse document frequency prevents generic terms from dominating retrieval.
+    df = {term: sum(term in _terms(row["content"]) for row in rows) for term in q}
+    import math
+    scored = []
+    q_norm = " ".join(query.lower().split())
+    for row in rows:
+        terms = _terms(row["content"])
+        overlap = q & terms
+        if not overlap:
+            continue
+        idf = sum(math.log(1 + (len(rows) - df[t] + 0.5) / (df[t] + 0.5)) for t in overlap)
+        coverage = len(overlap) / max(1, len(q))
+        phrase = 0.35 if q_norm and q_norm in " ".join(row["content"].lower().split()) else 0.0
+        category_boost = 0.12 if row["category"] in ("project", "preference", "decision") and any(x in q for x in terms) else 0.0
+        # A modest recency boost; old but relevant memories remain retrievable.
+        age_boost = 0.0
+        stamp = row.get("updated_at") or row.get("created_at") or ""
+        try:
+            from datetime import datetime, timezone
+            dt = datetime.fromisoformat(str(stamp).replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            days = max(0.0, (datetime.now(timezone.utc) - dt.astimezone(timezone.utc)).total_seconds() / 86400)
+            age_boost = 0.08 * math.exp(-days / 180.0)
+        except Exception:
+            pass
+        score = round(idf * (0.65 + 0.35 * coverage) + phrase + category_boost + age_boost, 5)
+        scored.append({**row, "score": score, "matched_terms": sorted(overlap)})
+    scored.sort(key=lambda x: (x["score"], x["id"]), reverse=True)
+    return scored[:max(1, min(int(limit), 50))]
+
+
+def context_for(get_connection, query: str = "", limit: int = 12, max_chars: int = 5000) -> str:
+    """Build a compact, query-relevant memory context for the reasoning/planning prompt."""
+    if not (query or "").strip() or not _terms(query):
+        return grouped_context(list_all(get_connection), total=limit)
+    hits = retrieve(get_connection, query, limit=limit)
+    if not hits:
+        # A broad conversation still benefits from a compact memory summary.
+        return grouped_context(list_all(get_connection), total=min(limit, 12))
+    lines = ["RELEVANT SAVED MEMORIES (ranked by query relevance):"]
+    used = len(lines[0])
+    for item in hits:
+        line = f"- [{CATEGORY_TITLES[item['category']]} | relevance {item['score']:.2f}] {item['content']}"
+        if used + len(line) > max_chars:
+            break
+        lines.append(line)
+        used += len(line) + 1
+    return "\n".join(lines)
 
 def update(get_connection, memory_id: int, content=None, category=None) -> bool:
     sets, params = [], []

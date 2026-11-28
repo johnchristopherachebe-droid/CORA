@@ -43,6 +43,12 @@ def integration_status(env: Mapping[str, str] | None = None) -> dict:
             "capabilities": ["Owner-confirmed text sending through the official WhatsApp Business Cloud API"],
         },
         {
+            "id": "calendar", "name": "Google Calendar", "category": "productivity",
+            "status": "configured" if _configured(env, "CALENDAR_OAUTH_CLIENT_ID", "CALENDAR_OAUTH_CLIENT_SECRET", "CALENDAR_OAUTH_REFRESH_TOKEN") else "needs_setup",
+            "requirements": ["Google OAuth client", "User-authorised refresh token with calendar.events.readonly scope"],
+            "capabilities": ["Read upcoming primary-calendar event summaries", "Read-only access; no event creation or modification"],
+        },
+        {
             "id": "email", "name": "Email", "category": "communications",
             "status": "configured" if _configured(env, "EMAIL_OAUTH_CLIENT_ID", "EMAIL_OAUTH_CLIENT_SECRET", "EMAIL_OAUTH_REFRESH_TOKEN") else "needs_setup",
             "requirements": ["OAuth client credentials", "User-authorised refresh token", "Provider scopes"],

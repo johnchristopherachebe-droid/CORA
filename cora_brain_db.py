@@ -75,7 +75,7 @@ def ensure_schema(get_connection, postgres: bool = False):
                 continue
             for statement in statements:
                 conn.execute(statement)
-            conn.execute("INSERT INTO cora_schema_migrations (version, applied_at) VALUES (?, ?)", (version, now()))
+            conn.execute("INSERT INTO cora_schema_migrations (version, applied_at) VALUES (?, ?) ON CONFLICT(version) DO NOTHING", (version, now()))
 
 
 def audit(conn, actor: str, action: str, target: str = "", detail: str = ""):

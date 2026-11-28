@@ -5,7 +5,8 @@ from __future__ import annotations
 import json, os, re, base64, hmac, hashlib, time
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
-from urllib.parse import urlparse
+from urllib.parse import urlparse, urlencode
+from datetime import datetime, timedelta, timezone
 
 class ConnectorError(RuntimeError):
     pass
@@ -141,6 +142,63 @@ def gmail_send_message(to, subject, body):
     raw = base64.urlsafe_b64encode(raw_message.encode("utf-8")).decode("ascii").rstrip("=")
     return _gmail_request("messages/send", _gmail_access_token(), {"raw": raw}, "POST")
 
+
+
+# Google Calendar is deliberately read-only. It uses a separate refresh token so
+# calendar access can be granted with the narrow calendar.events.readonly scope.
+def _calendar_access_token():
+    client_id = os.getenv("CALENDAR_OAUTH_CLIENT_ID", "").strip()
+    client_secret = os.getenv("CALENDAR_OAUTH_CLIENT_SECRET", "").strip()
+    refresh_token = os.getenv("CALENDAR_OAUTH_REFRESH_TOKEN", "").strip()
+    if not all((client_id, client_secret, refresh_token)):
+        raise ConnectorError("Google Calendar OAuth is not configured.")
+    payload = {"client_id": client_id, "client_secret": client_secret,
+               "refresh_token": refresh_token, "grant_type": "refresh_token"}
+    req = Request("https://oauth2.googleapis.com/token", data=json.dumps(payload).encode("utf-8"),
+                  headers={"Content-Type": "application/json", "Accept": "application/json"}, method="POST")
+    try:
+        with urlopen(req, timeout=12) as response:
+            result = json.loads(response.read(200_000).decode("utf-8"))
+        token = result.get("access_token")
+        if not token:
+            raise ConnectorError("Google did not return a Calendar access token.")
+        return token
+    except HTTPError as exc:
+        raise ConnectorError(f"Google Calendar OAuth rejected the refresh request (HTTP {exc.code}).") from None
+    except (URLError, TimeoutError, OSError, ValueError):
+        raise ConnectorError("Google Calendar OAuth could not be reached or returned an invalid response.") from None
+
+
+def google_calendar_events(days=7, limit=40):
+    """Return a bounded window of upcoming primary-calendar event summaries only."""
+    days = max(1, min(int(days), 30))
+    limit = max(1, min(int(limit), 100))
+    token = _calendar_access_token()
+    now = datetime.now(timezone.utc)
+    params = urlencode({
+        "timeMin": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
+        "timeMax": (now + timedelta(days=days)).isoformat(timespec="seconds").replace("+00:00", "Z"),
+        "singleEvents": "true", "orderBy": "startTime", "maxResults": limit,
+    })
+    data = _json_request("https://www.googleapis.com/calendar/v3/calendars/primary/events?" + params, token)
+    if not isinstance(data, dict) or not isinstance(data.get("items", []), list):
+        raise ConnectorError("Google Calendar returned an unexpected event response.")
+    events = []
+    for item in data.get("items", [])[:limit]:
+        if not isinstance(item, dict) or item.get("status") == "cancelled":
+            continue
+        start = item.get("start") or {}
+        end = item.get("end") or {}
+        events.append({
+            "id": str(item.get("id", ""))[:160],
+            "summary": str(item.get("summary") or "Untitled event")[:240],
+            "start": str(start.get("dateTime") or start.get("date") or "")[:80],
+            "end": str(end.get("dateTime") or end.get("date") or "")[:80],
+            "location": str(item.get("location") or "")[:240],
+            "html_link": str(item.get("htmlLink") or "")[:1000],
+            "all_day": bool(start.get("date") and not start.get("dateTime")),
+        })
+    return events
 
 def validate_twilio_signature(url: str, params: dict, signature: str, auth_token: str) -> bool:
     """Validate Twilio's X-Twilio-Signature for form-encoded webhooks."""

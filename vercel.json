@@ -2,10 +2,18 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "functions": {
     "main.py": {
-      "maxDuration": 60
+      "maxDuration": 60,
+      "excludeFiles": "{.env*,tests/**,docs/**,**/*.sqlite,**/*.db,.pytest_cache/**,**/__pycache__/**,**/*.pyc,**/*.log}"
     }
   },
   "crons": [
-    { "path": "/cron/digest", "schedule": "0 7 * * *" }
+    {
+      "path": "/cron/digest",
+      "schedule": "0 7 * * *"
+    },
+    {
+      "path": "/cron/agent-worker",
+      "schedule": "*/15 * * * *"
+    }
   ]
 }

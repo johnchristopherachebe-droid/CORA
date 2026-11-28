@@ -14,8 +14,8 @@ from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
 HOSTED = {
-    "gemini": {"key": "GEMINI_API_KEY", "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/", "model": "gemini-2.5-flash"},
-    "groq": {"key": "GROQ_API_KEY", "base_url": "https://api.groq.com/openai/v1", "model": "llama-3.3-70b-versatile"},
+    "gemini": {"key": "GEMINI_API_KEY", "base_url": "https://generativelanguage.googleapis.com/v1beta/openai/", "model": "gemini-3.8-flash"},
+    "groq": {"key": "GROQ_API_KEY", "base_url": "https://api.groq.com/openai/v1", "model": "openai/gpt-oss-120b"},
     "cerebras": {"key": "CEREBRAS_API_KEY", "base_url": "https://api.cerebras.ai/v1", "model": "gpt-oss-120b"},
     "openrouter": {"key": "OPENROUTER_API_KEY", "base_url": "https://openrouter.ai/api/v1", "model": "openai/gpt-oss-120b:free"},
 }
@@ -68,7 +68,7 @@ def _model_for(name, env):
 def available_teachers(env=None, only=None):
     """Teachers that are actually configured, in AI_BRAIN_ORDER order, plus a self-hosted model if set."""
     env = os.environ if env is None else env
-    order = [x.strip().lower() for x in env.get("AI_BRAIN_ORDER", "groq").split(",") if x.strip()]
+    order = [x.strip().lower() for x in env.get("AI_BRAIN_ORDER", "groq,gemini").split(",") if x.strip()]
     teachers = []
     for name in order:
         if name in HOSTED and env.get(HOSTED[name]["key"], "").strip() and (not only or name in only):
